@@ -54,6 +54,7 @@ class HandleInertiaRequests extends Middleware
                     'coins' => $request->user()->coins,
                     'streak_count' => $request->user()->streak_count,
                     'streak_at_risk' => $request->user()->isStreakAtRisk(),
+                    ...$request->user()->audioPreferences(),
                     'equipped' => fn (): array => $this->equipped->resolveEquipped($request->user()),
                 ] : null,
             ],

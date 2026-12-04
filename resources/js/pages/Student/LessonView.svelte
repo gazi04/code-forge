@@ -10,6 +10,7 @@
     import VariableMatchingBlock from '../../components/Blocks/VariableMatchingBlock.svelte';
     import LessonHeader from '../../components/LessonHeader.svelte';
     import Layout from '../../layouts/StudentLayout.svelte';
+    import { playSound } from '@/lib/sound';
 
     let {
         lesson,
@@ -87,6 +88,15 @@
 
                 const hasLevelUp = page.props.flash?.game_result?.leveled_up;
                 const hasWorldCompletion = !!page.props.flash?.world_completed;
+
+                // Level-up / world completion get the layout's fanfare instead.
+                if (
+                    page.props.flash?.game_result?.status === 'success' &&
+                    !hasLevelUp &&
+                    !hasWorldCompletion
+                ) {
+                    playSound('coin');
+                }
 
                 const afterWorldCompletion = () => {
                     if (hasWorldCompletion) {

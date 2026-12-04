@@ -5,6 +5,7 @@
     import AchievementToast from '@/components/AchievementToast.svelte';
     import StudentNav from '@/components/StudentNav.svelte';
     import WorldCompletionModal from '@/components/WorldCompletionModal.svelte';
+    import { playSound, setSoundEnabled } from '@/lib/sound';
 
     // Prop declaration in Svelte 5 format
     let { theme = null, children } = $props();
@@ -28,6 +29,18 @@
             coinBonus = 50;
             showLevelUpModal = true;
             triggerConfetti();
+        }
+    });
+
+    $effect(() => {
+        setSoundEnabled(user?.sound_effects ?? true);
+    });
+
+    // One fanfare even when a level-up and a world completion arrive together,
+    // delayed so it doesn't clash with the "correct" chime of the same claim.
+    $effect(() => {
+        if (flash?.game_result?.leveled_up || flash?.world_completed) {
+            playSound('fanfare', 400);
         }
     });
 
@@ -211,7 +224,7 @@
     `);
 </script>
 
-{#if audio.background_music_url}
+{#if audio.background_music_url && user?.background_audio !== false}
     <audio
         id="world-bgm"
         src={audio.background_music_url}
@@ -277,9 +290,9 @@
                 <div
                     class="w-32 h-32 mx-auto my-6 rounded-full flex items-center justify-center shadow-inner bg-[var(--secondary-color)] border-4 border-[var(--primary-color)]"
                 >
-                    <span class="text-6xl font-black text-[var(--text-color)]"
-                        >{newLevel}</span
-                    >
+                    <span class="text-6xl font-black text-[var(--text-color)]">
+                        {newLevel}
+                    </span>
                 </div>
 
                 <h3 class="text-2xl font-bold text-[var(--text-color)] mb-1">
@@ -291,8 +304,9 @@
                     Your logical reasoning has expanded.<br />
                     <span
                         class="font-bold block mt-2 opacity-100 text-[var(--primary-color)]"
-                        >+ {coinBonus} Gold Coins</span
                     >
+                        + {coinBonus} Gold Coins
+                    </span>
                 </p>
 
                 <button

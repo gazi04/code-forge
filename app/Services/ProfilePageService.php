@@ -38,11 +38,9 @@ class ProfilePageService
                 'avatar' => $prefs['equipped_avatar'] ?? null,
             ],
             'preferences' => array_merge([
-                'background_audio' => true,
-                'sound_effects' => true,
                 'accessibility_mode' => false,
                 'public_profile' => true,
-            ], $prefs),
+            ], $prefs, $user->audioPreferences()),
             'certificates' => $this->certificates($user),
         ];
     }

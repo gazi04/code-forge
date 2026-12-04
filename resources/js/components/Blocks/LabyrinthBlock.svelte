@@ -1,6 +1,7 @@
 <script>
     import { untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
@@ -50,11 +51,13 @@
         if (data.max_commands && commandQueue.length >= data.max_commands) {
             statusMessage = `⚠️ Limit reached! Max ${data.max_commands} commands.`;
             statusType = 'error';
+            playSound('wrong');
 
             return;
         }
 
         commandQueue = [...commandQueue, type];
+        playSound('tap');
     }
 
     function removeCommand(idx) {
@@ -132,6 +135,7 @@
                     statusMessage =
                         '💥 Bump! You walked off the map. Try a different path.';
                     statusType = 'error';
+                    playSound('wrong');
                     isExecuting = false;
 
                     return;
@@ -141,6 +145,7 @@
                     statusMessage =
                         '🪨 Thud! You walked into a wall. Try a different path.';
                     statusType = 'error';
+                    playSound('wrong');
                     isExecuting = false;
 
                     return;
@@ -178,6 +183,7 @@
             statusMessage =
                 '🛑 So close! You stopped before the goal. Add more moves.';
             statusType = 'error';
+            playSound('wrong');
         }
     }
 

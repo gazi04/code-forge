@@ -93,6 +93,21 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             ->withPivot('unlocked_at');
     }
 
+    /**
+     * The student's audio settings, defaulting to on until they opt out.
+     *
+     * @return array{background_audio: bool, sound_effects: bool}
+     */
+    public function audioPreferences(): array
+    {
+        $preferences = $this->preferences ?? [];
+
+        return [
+            'background_audio' => (bool) ($preferences['background_audio'] ?? true),
+            'sound_effects' => (bool) ($preferences['sound_effects'] ?? true),
+        ];
+    }
+
     public function isStreakAtRisk(): bool
     {
         if ($this->streak_count === 0 || is_null($this->last_active_at)) {

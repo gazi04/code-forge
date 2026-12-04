@@ -1,6 +1,7 @@
 <script>
     import { untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
@@ -26,6 +27,7 @@
 
         isSubmitted = false;
         feedbackMessages = [];
+        playSound('tap');
 
         if (isMultiple) {
             if (selectedIndexes.includes(ansIndex)) {

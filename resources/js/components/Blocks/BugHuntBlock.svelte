@@ -1,6 +1,7 @@
 <script>
     import { onMount, untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
@@ -82,6 +83,7 @@
         line.selected = true;
 
         activeLineIdx = null; // Close option tray
+        playSound('tap');
 
         if (pendingBuggyLines === 0) {
             feedbackMsg = 'Every line has a fix. Press "Check my fixes"!';

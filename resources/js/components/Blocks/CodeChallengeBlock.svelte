@@ -1,6 +1,7 @@
 <script>
     import { onMount, untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
@@ -99,6 +100,7 @@
             } else {
                 terminalOutput +=
                     "\n❌ Not quite! Some tests didn't pass. Change your code and try again.";
+                playSound('wrong');
             }
         }
 

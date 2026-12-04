@@ -2,6 +2,7 @@
     import { page, router } from '@inertiajs/svelte';
     import { untrack } from 'svelte';
     import { SvelteSet } from 'svelte/reactivity';
+    import { playSound } from '@/lib/sound';
 
     const DURATION = 4500;
 
@@ -64,7 +65,7 @@
         current = queue.shift();
         imageError = false;
         visible = true;
-        playSound();
+        playSound('sparkle');
         timer = setTimeout(() => {
             visible = false;
             setTimeout(showNext, 400);
@@ -92,29 +93,6 @@
 
         return `/storage/${imagePath}`;
     }
-
-    function playSound() {
-        try {
-            const ctx = new AudioContext();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(523, ctx.currentTime);
-            osc.frequency.setValueAtTime(659, ctx.currentTime + 0.1);
-            osc.frequency.setValueAtTime(784, ctx.currentTime + 0.2);
-            gain.gain.setValueAtTime(0.3, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(
-                0.001,
-                ctx.currentTime + 0.6,
-            );
-            osc.start(ctx.currentTime);
-            osc.stop(ctx.currentTime + 0.6);
-        } catch {
-            // Audio not available — silently skip
-        }
-    }
 </script>
 
 {#if visible && current}
@@ -134,22 +112,27 @@
                 <div class="flex items-center gap-1.5">
                     <span
                         class="text-[var(--primary-color)] text-xs animate-pulse"
-                        >✦</span
                     >
+                        ✦
+                    </span>
                     <span
                         class="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--primary-color)]"
-                        >Achievement Unlocked</span
                     >
+                        Achievement Unlocked
+                    </span>
                     <span
                         class="text-[var(--primary-color)] text-xs animate-pulse"
-                        >✦</span
                     >
+                        ✦
+                    </span>
                 </div>
                 <button
                     onclick={dismiss}
                     class="text-[var(--primary-color)] opacity-40 hover:opacity-100 transition-colors text-base leading-none"
-                    aria-label="Dismiss">×</button
+                    aria-label="Dismiss"
                 >
+                    ×
+                </button>
             </div>
 
             <!-- Body -->
@@ -174,8 +157,10 @@
                     <!-- Corner sparkle -->
                     <span
                         class="absolute -top-1 -right-1 text-[10px] text-[var(--primary-color)] animate-spin"
-                        style="animation-duration:3s">✦</span
+                        style="animation-duration:3s"
                     >
+                        ✦
+                    </span>
                 </div>
 
                 <!-- Text -->

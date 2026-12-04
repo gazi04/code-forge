@@ -6,6 +6,7 @@ import { router } from '@inertiajs/svelte';
 import { clsx } from 'clsx';
 import type { ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { playSound } from '@/lib/sound';
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -55,16 +56,21 @@ export function claimMicroReward(
                     : [];
 
                 if (res.status === 'incorrect') {
+                    playSound('wrong');
                     callbacks.onIncorrect?.(feedback);
 
                     return;
                 }
 
                 if (res.status === 'already_completed') {
+                    playSound('correct');
                     callbacks.onCorrect?.({ xp: 0, coins: 0 }, feedback);
 
                     return;
                 }
+
+                playSound('correct');
+                playSound('coin', 250);
 
                 callbacks.onCorrect?.(
                     {

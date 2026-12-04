@@ -1,6 +1,7 @@
 <script>
     import { onMount, untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
@@ -101,6 +102,7 @@
         movesCount++;
         bonds = { ...bonds, [selectedLeftId]: id };
         selectedLeftId = null;
+        playSound('tap');
 
         if (bondedCount === totalPairsCount) {
             networkFeedback = 'All pairs made! Press "Check pairs".';
