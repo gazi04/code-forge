@@ -192,6 +192,7 @@ class LessonProgressService
             return new BlockResult('incorrect', [
                 'status' => 'incorrect',
                 'leveled_up' => false,
+                'feedback' => $this->blockValidator->feedbackFor($blocks[$blockIndex], $answer, isCorrect: false),
             ]);
         }
 
@@ -228,7 +229,10 @@ class LessonProgressService
 
         event(new ProgressRegistered($user, 'block'));
 
-        return new BlockResult('success', $result);
+        return new BlockResult('success', [
+            ...$result,
+            'feedback' => $this->blockValidator->feedbackFor($blocks[$blockIndex], $answer, isCorrect: true),
+        ]);
     }
 
     /**

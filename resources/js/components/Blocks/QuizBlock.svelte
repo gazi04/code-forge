@@ -38,6 +38,10 @@
         }
     }
 
+    function toInfoMessages(feedback) {
+        return feedback.map((text) => ({ text, type: 'info' }));
+    }
+
     function submitQuiz() {
         if (selectedIndexes.length === 0 || isVerifying) {
             return;
@@ -51,7 +55,7 @@
         // selected indexes against the block's answer keys (which are never
         // shipped to the client) before granting any reward.
         claimMicroReward(lessonSlug, index, selectedIndexes, {
-            onCorrect: (rewards) => {
+            onCorrect: (rewards, feedback) => {
                 isVerifying = false;
                 isCorrect = true;
 
@@ -61,13 +65,15 @@
 
                 feedbackMessages = [
                     { text: 'Correct! You may proceed.', type: 'success' },
+                    ...toInfoMessages(feedback),
                 ];
             },
-            onIncorrect: () => {
+            onIncorrect: (feedback) => {
                 isVerifying = false;
                 isCorrect = false;
                 feedbackMessages = [
                     { text: 'Wrong answer, try again.', type: 'error' },
+                    ...toInfoMessages(feedback),
                 ];
             },
         });
@@ -124,8 +130,9 @@
                     </div>
                     <span
                         class="text-[var(--text-color)] opacity-90 min-w-0 break-words"
-                        >{answer.text}</span
                     >
+                        {answer.text}
+                    </span>
                 </div>
             {/each}
         </div>
@@ -149,20 +156,26 @@
                       : 'Submit Answer'}
             </button>
 
-            {#if isSubmitted}
-                <div class="flex flex-col gap-1">
+            <div class="flex flex-col gap-1" aria-live="polite">
+                {#if isSubmitted}
                     {#each feedbackMessages as msg, i (i)}
                         <span
                             class="text-sm font-medium {msg.type === 'success'
                                 ? 'text-green-400'
-                                : 'text-red-400'} animate-fade-in"
+                                : msg.type === 'error'
+                                  ? 'text-red-400'
+                                  : 'text-[var(--text-color)] opacity-90'} animate-fade-in"
                         >
-                            {msg.type === 'success' ? '✨' : '❌'}
+                            {msg.type === 'success'
+                                ? '✨'
+                                : msg.type === 'error'
+                                  ? '❌'
+                                  : '💡'}
                             {msg.text}
                         </span>
                     {/each}
-                </div>
-            {/if}
+                {/if}
+            </div>
 
             {#if claimedRewards}
                 <div

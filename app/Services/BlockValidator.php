@@ -47,14 +47,64 @@ class BlockValidator
             }
         }
 
-        $selected = is_array($answer)
-            ? array_values(array_unique(array_map(intval(...), $answer)))
-            : [];
+        $selected = $this->selectedQuizIndexes($answer);
 
         sort($selected);
         sort($correct);
 
         return $selected === $correct;
+    }
+
+    /**
+     * Author-written feedback for the quiz answers a student selected.
+     *
+     * On a wrong submit only the selected *wrong* answers' feedback is returned,
+     * so a multiple-choice submit never reveals which of the picks were right.
+     * On a correct submit the selected answers' feedback is returned as
+     * reinforcement. Accepted trade-off: in multiple choice, feedback confirms a
+     * selected option is wrong — harmless, since a block rewards only once.
+     *
+     * @param  array<string, mixed>  $block
+     * @return list<string>
+     */
+    public function feedbackFor(array $block, mixed $answer, bool $isCorrect): array
+    {
+        $answers = $block['data']['answers'] ?? [];
+
+        if (($block['type'] ?? null) !== 'quiz' || ! is_array($answers)) {
+            return [];
+        }
+
+        $selected = $this->selectedQuizIndexes($answer);
+        $feedback = [];
+
+        foreach ($answers as $index => $option) {
+            if (! in_array($index, $selected, true)) {
+                continue;
+            }
+
+            if (! $isCorrect && ($option['is_correct'] ?? false) === true) {
+                continue;
+            }
+
+            $text = $option['feedback'] ?? null;
+
+            if (is_string($text) && trim($text) !== '') {
+                $feedback[] = trim($text);
+            }
+        }
+
+        return $feedback;
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function selectedQuizIndexes(mixed $answer): array
+    {
+        return is_array($answer)
+            ? array_values(array_unique(array_map(intval(...), $answer)))
+            : [];
     }
 
     /**

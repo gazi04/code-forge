@@ -19,9 +19,12 @@ export function toUrl(
 
 interface ClaimCallbacks {
     /** Server confirmed the answer (or it was already cleared previously). */
-    onCorrect?: (rewards: { xp: number; coins: number }) => void;
-    /** Server rejected the submitted answer. */
-    onIncorrect?: () => void;
+    onCorrect?: (
+        rewards: { xp: number; coins: number },
+        feedback: string[],
+    ) => void;
+    /** Server rejected the submitted answer. `feedback` explains the chosen wrong answer(s). */
+    onIncorrect?: (feedback: string[]) => void;
 }
 
 /**
@@ -47,22 +50,29 @@ export function claimMicroReward(
                     return;
                 }
 
+                const feedback: string[] = Array.isArray(res.feedback)
+                    ? res.feedback
+                    : [];
+
                 if (res.status === 'incorrect') {
-                    callbacks.onIncorrect?.();
+                    callbacks.onIncorrect?.(feedback);
 
                     return;
                 }
 
                 if (res.status === 'already_completed') {
-                    callbacks.onCorrect?.({ xp: 0, coins: 0 });
+                    callbacks.onCorrect?.({ xp: 0, coins: 0 }, feedback);
 
                     return;
                 }
 
-                callbacks.onCorrect?.({
-                    xp: res.total_xp_earned || 15,
-                    coins: res.coins_earned || 5,
-                });
+                callbacks.onCorrect?.(
+                    {
+                        xp: res.total_xp_earned || 15,
+                        coins: res.coins_earned || 5,
+                    },
+                    feedback,
+                );
             },
         },
     );

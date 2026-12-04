@@ -236,6 +236,69 @@ it('awards a quiz block claim with the correct answer', function () {
     expect(BlockSubmission::where('user_id', $user->id)->where('block_index', 0)->exists())->toBeTrue();
 });
 
+it('returns the selected wrong answer feedback on an incorrect quiz claim', function () {
+    $user = User::factory()->create(['xp' => 0]);
+    ['lesson' => $lesson] = createLessonHierarchy([
+        ['type' => 'quiz', 'data' => [
+            'answers' => [
+                ['text' => 'A box', 'is_correct' => false, 'feedback' => 'A box holds things, but a variable also has a name.'],
+                ['text' => 'A named box', 'is_correct' => true, 'feedback' => 'Yes! Variables have names.'],
+            ],
+        ]],
+    ]);
+
+    $response = $this->actingAs($user)
+        ->from("/lessons/{$lesson->slug}")
+        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [0]]);
+
+    $response->assertSessionHas('game_result.status', 'incorrect');
+    $response->assertSessionHas('game_result.feedback', ['A box holds things, but a variable also has a name.']);
+    expect($user->fresh()->xp)->toBe(0);
+});
+
+it('omits correct and blank answer feedback on an incorrect multiple choice claim', function () {
+    $user = User::factory()->create();
+    ['lesson' => $lesson] = createLessonHierarchy([
+        ['type' => 'quiz', 'data' => [
+            'question_type' => 'multiple',
+            'answers' => [
+                ['text' => 'int', 'is_correct' => true, 'feedback' => 'Right, int is a number type.'],
+                ['text' => 'str', 'is_correct' => false, 'feedback' => 'str holds text, not numbers.'],
+                ['text' => 'bool', 'is_correct' => false, 'feedback' => '   '],
+                ['text' => 'float', 'is_correct' => true, 'feedback' => null],
+            ],
+        ]],
+    ]);
+
+    $response = $this->actingAs($user)
+        ->from("/lessons/{$lesson->slug}")
+        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [0, 1, 2]]);
+
+    $response->assertSessionHas('game_result.status', 'incorrect');
+    $response->assertSessionHas('game_result.feedback', ['str holds text, not numbers.']);
+});
+
+it('returns the selected answer feedback on a correct quiz claim', function () {
+    $user = User::factory()->create(['xp' => 0]);
+    ['lesson' => $lesson] = createLessonHierarchy([
+        ['type' => 'quiz', 'data' => [
+            'xp_reward' => 20,
+            'answers' => [
+                ['text' => 'A box', 'is_correct' => false, 'feedback' => 'Not quite.'],
+                ['text' => 'A named box', 'is_correct' => true, 'feedback' => 'Yes! Variables have names.'],
+            ],
+        ]],
+    ]);
+
+    $response = $this->actingAs($user)
+        ->from("/lessons/{$lesson->slug}")
+        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [1]]);
+
+    $response->assertSessionHas('game_result.status', 'success');
+    $response->assertSessionHas('game_result.feedback', ['Yes! Variables have names.']);
+    expect($user->fresh()->xp)->toBe(20);
+});
+
 it('validates a sequence block against the stored order', function () {
     $user = User::factory()->create(['xp' => 0]);
     ['lesson' => $lesson] = createLessonHierarchy([
