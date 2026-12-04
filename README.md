@@ -9,7 +9,7 @@ CodeForge turns learning to code into an adventure. Students journey through the
 ## Tech stack
 
 **Backend**
-- PHP 8.3+ (8.5 in dev) · [Laravel 13](https://laravel.com)
+- PHP 8.5+ · [Laravel 13](https://laravel.com)
 - [Fortify](https://laravel.com/docs/fortify) — authentication backend
 - [Filament 5](https://filamentphp.com) — admin dashboard
 - [Wayfinder](https://github.com/laravel/wayfinder) — typed route functions for the frontend
@@ -85,7 +85,7 @@ Redis sorted sets keyed by user id. `LeaderboardController` returns the top 50 e
 
 ### Prerequisites
 
-- PHP 8.3+, Composer
+- PHP 8.5+, Composer
 - Node.js + npm
 - Redis (required for leaderboards)
 
