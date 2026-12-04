@@ -9,7 +9,7 @@
     let userCode = $state(untrack(() => data.initial_code) || '');
     let terminalOutput = $state(
         untrack(() => isAlreadyCleared)
-            ? '> Validation sequence secure. All test cases passed successfully.\n'
+            ? '> All tests passed. Great work!\n'
             : '',
     );
     let isExecuting = $state(false);
@@ -48,7 +48,7 @@
 
     async function runCode() {
         isExecuting = true;
-        terminalOutput = '> Initializing validation sequence...\n\n';
+        terminalOutput = '> Running your code...\n\n';
 
         if (data.language === 'python') {
             let allTestsPassed = true;
@@ -77,7 +77,7 @@
                     testResults[i].passed = passed;
 
                     if (passed) {
-                        terminalOutput += `✅ [${test.name}]: Passed! (Captured: "${actualOutput}")\n`;
+                        terminalOutput += `✅ [${test.name}]: Passed! (You printed: "${actualOutput}")\n`;
                     } else {
                         allTestsPassed = false;
                         terminalOutput += `❌ [${test.name}]: Failed.\n   Expected: "${expected}"\n   Got: "${actualOutput}"\n`;
@@ -85,13 +85,12 @@
                 } catch (err) {
                     allTestsPassed = false;
                     testResults[i].passed = false;
-                    terminalOutput += `💥 [${test.name}] Runtime Error: ${err.message}\n`;
+                    terminalOutput += `💥 [${test.name}] Your code hit an error: ${err.message}\n`;
                 }
             }
 
             if (allTestsPassed && testResults.length > 0) {
-                terminalOutput +=
-                    '\n✨ QUEST COMPLETE! All validations passed. ✨';
+                terminalOutput += '\n✨ QUEST COMPLETE! All tests passed. ✨';
                 claimMicroReward(lessonSlug, index, null, {
                     onCorrect: (rewards) => {
                         claimedRewards = rewards;
@@ -99,7 +98,7 @@
                 });
             } else {
                 terminalOutput +=
-                    '\n❌ Some objectives have failed. Adjust your scrolls and try again.';
+                    "\n❌ Not quite! Some tests didn't pass. Change your code and try again.";
             }
         }
 
@@ -112,8 +111,8 @@
 >
     <BlockHeader
         icon={data.game_icon || '🖥️'}
-        title={data.game_title || `Arcane Terminal (${data.language})`}
-        instructions={data.instructions || 'Write your execution routine here.'}
+        title={data.game_title || `Code Challenge (${data.language})`}
+        instructions={data.instructions || 'Write your code here.'}
         isRequired={data.is_required}
         {isCorrect}
         xpReward={data.xp_reward}
@@ -144,9 +143,9 @@
                     class="px-6 py-2 rounded-lg bg-[var(--primary-color)] text-[var(--bg-color)] font-bold uppercase tracking-wider text-xs hover:scale-105 active:scale-95 transition-transform disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                 >
                     {#if isExecuting}
-                        Casting...
+                        Running...
                     {:else}
-                        ▶ Execute Code
+                        ▶ Run code
                     {/if}
                 </button>
             </div>
@@ -159,7 +158,7 @@
                 <div
                     class="font-mono text-xs text-[color-mix(in_srgb,var(--text-color)_40%,transparent)] uppercase tracking-widest mb-2"
                 >
-                    Standard Output
+                    Output
                 </div>
                 <pre
                     class="font-mono text-sm text-green-400 whitespace-pre-wrap">{terminalOutput}</pre>
@@ -172,7 +171,7 @@
                     <div
                         class="font-mono text-xs text-[color-mix(in_srgb,var(--text-color)_40%,transparent)] uppercase tracking-widest mb-4"
                     >
-                        Quest Objectives
+                        Quest goals
                     </div>
 
                     <div class="space-y-3">
@@ -199,8 +198,9 @@
                                     <span
                                         class="font-mono opacity-80"
                                         class:opacity-40={test.passed === null}
-                                        >{test.name}</span
                                     >
+                                        {test.name}
+                                    </span>
                                 </div>
                             {/if}
                         {/each}

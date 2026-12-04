@@ -8,8 +8,8 @@
 
     let statusMessage = $state(
         untrack(() => isAlreadyCleared)
-            ? '✨ Sector cleared! Your instruction routine is fully optimized.'
-            : 'Build your instructions queue.',
+            ? '✨ Maze solved! Great path.'
+            : 'Add moves to plan your path.',
     );
     let statusType = $state(
         untrack(() => isAlreadyCleared) ? 'success' : 'info',
@@ -82,8 +82,7 @@
         activeCommandIndex = -1;
 
         if (!levelCleared) {
-            statusMessage =
-                'Build your instructions queue and execute the routine!';
+            statusMessage = 'Add moves to plan your path, then press Go!';
             statusType = 'info';
         }
     }
@@ -130,7 +129,8 @@
                     nextY < 0 ||
                     nextY >= height
                 ) {
-                    statusMessage = '💥 Crash! You hit the magical barrier.';
+                    statusMessage =
+                        '💥 Bump! You walked off the map. Try a different path.';
                     statusType = 'error';
                     isExecuting = false;
 
@@ -139,7 +139,7 @@
 
                 if (grid[nextY][nextX] === '#') {
                     statusMessage =
-                        '🪨 Thud! You marched into an obsidian wall.';
+                        '🪨 Thud! You walked into a wall. Try a different path.';
                     statusType = 'error';
                     isExecuting = false;
 
@@ -159,8 +159,7 @@
             if (grid[playerY][playerX] === 'E') {
                 levelCleared = true;
                 isExecuting = false;
-                statusMessage =
-                    '🎉 Quest Completed! You navigated the labyrinth!';
+                statusMessage = '🎉 Quest complete! You found the way out!';
                 statusType = 'success';
                 claimMicroReward(lessonSlug, index, null, {
                     onCorrect: (rewards) => {
@@ -177,7 +176,7 @@
 
         if (grid[playerY][playerX] !== 'E') {
             statusMessage =
-                '🛑 Route terminated. You stopped short of the goal.';
+                '🛑 So close! You stopped before the goal. Add more moves.';
             statusType = 'error';
         }
     }
@@ -195,9 +194,8 @@
 >
     <BlockHeader
         icon={data.game_icon || '🏃'}
-        title={data.game_title || 'Labyrinth Navigation'}
-        instructions={data.instructions ||
-            'Build your instructions queue and execute.'}
+        title={data.game_title || 'Maze Run'}
+        instructions={data.instructions || 'Plan your moves to reach the goal.'}
         isRequired={data.is_required}
         {isCorrect}
         xpReward={data.xp_reward}
@@ -229,8 +227,9 @@
                                 {:else if cell === 'E'}
                                     <span
                                         class="drop-shadow-[0_0_8px_rgba(250,204,21,0.6)]"
-                                        >🏆</span
                                     >
+                                        🏆
+                                    </span>
                                 {:else if cell === 'S' && !isPlayer}
                                     <span class="opacity-30">🏰</span>
                                 {/if}
@@ -272,13 +271,15 @@
                 <div class="flex justify-between items-center mb-3">
                     <span
                         class="text-[10px] text-[color-mix(in_srgb,var(--text-color)_45%,transparent)] uppercase font-bold tracking-widest font-mono"
-                        >1. Available Commands</span
                     >
+                        1. Pick moves
+                    </span>
                     {#if data.max_commands}
                         <span
                             class="text-[10px] font-mono px-2 py-1 bg-[var(--surface-color)] border border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] text-[color-mix(in_srgb,var(--text-color)_60%,transparent)] rounded-md"
-                            >Memory: {commandQueue.length}/{data.max_commands}</span
                         >
+                            Moves: {commandQueue.length}/{data.max_commands}
+                        </span>
                     {/if}
                 </div>
 
@@ -288,7 +289,7 @@
                         disabled={isExecuting || levelCleared}
                         class="p-3 bg-[color-mix(in_srgb,var(--bg-color)_90%,black)] hover:bg-[color-mix(in_srgb,var(--primary-color)_15%,var(--bg-color))] active:bg-[color-mix(in_srgb,var(--primary-color)_15%,var(--bg-color))] active:scale-[0.98] disabled:opacity-30 disabled:hover:bg-[color-mix(in_srgb,var(--bg-color)_90%,black)] rounded-xl text-xs text-[color-mix(in_srgb,var(--text-color)_80%,transparent)] font-medium flex flex-col items-center gap-2 border border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] hover:border-[color-mix(in_srgb,var(--primary-color)_50%,transparent)] transition-all"
                     >
-                        <span class="text-xl">🏃</span> Move Fwd
+                        <span class="text-xl">🏃</span> Forward
                     </button>
                     <button
                         onclick={() => addCommand('TURN_LEFT')}
@@ -309,8 +310,9 @@
                 <div class="mt-8">
                     <span
                         class="text-[10px] text-[color-mix(in_srgb,var(--text-color)_45%,transparent)] uppercase font-bold tracking-widest font-mono block mb-3"
-                        >2. Execution Stack</span
                     >
+                        2. Your plan
+                    </span>
                     <div
                         class="bg-[color-mix(in_srgb,var(--bg-color)_80%,black)] border border-[color-mix(in_srgb,var(--text-color)_8%,transparent)] rounded-xl p-4 min-h-[120px] flex flex-wrap gap-2 items-start content-start shadow-inner"
                     >
@@ -318,7 +320,7 @@
                             <p
                                 class="text-xs text-[color-mix(in_srgb,var(--text-color)_20%,transparent)] font-mono w-full text-center mt-6 pointer-events-none select-none"
                             >
-                                Stack is empty. Awaiting instructions...
+                                No moves yet. Add some!
                             </p>
                         {/if}
 
@@ -339,14 +341,14 @@
                                     ? 'bg-[var(--primary-color)] text-[var(--bg-color)] border-[color-mix(in_srgb,var(--primary-color)_70%,transparent)] shadow-[0_0_15px_color-mix(in_srgb,var(--primary-color)_50%,transparent)] scale-105'
                                     : 'border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] text-[color-mix(in_srgb,var(--text-color)_80%,transparent)]'}"
                             >
-                                <span class="opacity-50 text-[10px]"
-                                    >{idx + 1}:</span
-                                >
+                                <span class="opacity-50 text-[10px]">
+                                    {idx + 1}:
+                                </span>
                                 {cmd === 'FORWARD'
-                                    ? '🏃 FWD'
+                                    ? '🏃 Forward'
                                     : cmd === 'TURN_LEFT'
-                                      ? '↩️ LFT'
-                                      : '↪️ RGT'}
+                                      ? '↩️ Left'
+                                      : '↪️ Right'}
                             </div>
                         {/each}
                     </div>
@@ -368,10 +370,10 @@
                     disabled:opacity-40 disabled:hover:bg-[var(--primary-color)] disabled:hover:shadow-none"
                 >
                     {isExecuting
-                        ? '⚡ Compiling...'
+                        ? '⚡ Moving...'
                         : levelCleared
-                          ? '✨ Mastered'
-                          : '▶️ Execute Stack'}
+                          ? '✨ Solved'
+                          : '▶️ Go!'}
                 </button>
 
                 <button

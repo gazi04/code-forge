@@ -17,8 +17,8 @@
     let isVerifying = $state(false);
     let networkFeedback = $state(
         untrack(() => isAlreadyCleared)
-            ? '✨ All node alignments secured and stable.'
-            : 'Select a node from the left matrix...',
+            ? '✨ All pairs matched!'
+            : 'Pick an item on the left, then its match on the right.',
     );
     let feedbackStatus = $state(
         untrack(() => isAlreadyCleared) ? 'success' : 'info',
@@ -58,8 +58,8 @@
         movesCount = 0;
         isCleared = isAlreadyCleared;
         networkFeedback = isAlreadyCleared
-            ? '✨ All node alignments secured and stable.'
-            : 'Select a node from the left matrix, then find its matching anchor on the right.';
+            ? '✨ All pairs matched!'
+            : 'Pick an item on the left, then its match on the right.';
         feedbackStatus = isAlreadyCleared ? 'success' : 'info';
     }
 
@@ -73,7 +73,7 @@
             const next = { ...bonds };
             delete next[id];
             bonds = next;
-            networkFeedback = 'Link dissolved. Reconnect the terminal.';
+            networkFeedback = 'Pair removed. Pick again.';
             feedbackStatus = 'info';
 
             return;
@@ -83,8 +83,7 @@
             selectedLeftId = null;
         } else {
             selectedLeftId = id;
-            networkFeedback =
-                'Left terminal locked. Complete the bridge circuit on the right column.';
+            networkFeedback = 'Now pick its match on the right.';
             feedbackStatus = 'info';
         }
     }
@@ -104,10 +103,9 @@
         selectedLeftId = null;
 
         if (bondedCount === totalPairsCount) {
-            networkFeedback =
-                'All terminals linked. Run synchronization to verify.';
+            networkFeedback = 'All pairs made! Press "Check pairs".';
         } else {
-            networkFeedback = '⚡ Link staged. Continue connecting the matrix.';
+            networkFeedback = '⚡ Pair made. Keep matching!';
         }
 
         feedbackStatus = 'info';
@@ -119,7 +117,7 @@
         }
 
         isVerifying = true;
-        networkFeedback = 'Synchronizing matrix…';
+        networkFeedback = 'Checking your pairs…';
         feedbackStatus = 'info';
 
         const answer = Object.entries(bonds).map(([leftId, rightId]) => ({
@@ -131,7 +129,7 @@
             onCorrect: (rewards) => {
                 isVerifying = false;
                 isCleared = true;
-                networkFeedback = `🎉 Matrix Synchronization Complete! All relational data layers anchored flawlessly in ${movesCount} actions.`;
+                networkFeedback = `🎉 You did it! All pairs match in ${movesCount} moves.`;
                 feedbackStatus = 'success';
 
                 if (rewards.xp > 0) {
@@ -143,7 +141,7 @@
                 bonds = {};
                 selectedLeftId = null;
                 networkFeedback =
-                    '💥 Link Refused! One or more relational constraints do not match—reconnect the matrix.';
+                    "Not quite! Some pairs don't match. Try again.";
                 feedbackStatus = 'error';
             },
         });
@@ -155,9 +153,8 @@
 >
     <BlockHeader
         icon={data.game_icon || '🔗'}
-        title={data.game_title || 'Neural Mapping'}
-        instructions={data.instructions ||
-            'Match the variables to their core definitions.'}
+        title={data.game_title || 'Match It'}
+        instructions={data.instructions || 'Match each item with its partner.'}
         isRequired={data.is_required}
         {isCorrect}
         xpReward={data.xp_reward}
@@ -169,10 +166,9 @@
             <div
                 class="px-3 py-1.5 bg-[var(--surface-color)] border border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] text-[color-mix(in_srgb,var(--text-color)_60%,transparent)] rounded-md"
             >
-                Bonds Connected: <span
-                    class="font-bold text-[var(--text-color)]"
-                    >{isCleared ? totalPairsCount : bondedCount} / {totalPairsCount}</span
-                >
+                Pairs made: <span class="font-bold text-[var(--text-color)]">
+                    {isCleared ? totalPairsCount : bondedCount} / {totalPairsCount}
+                </span>
             </div>
 
             <button
@@ -180,7 +176,7 @@
                 disabled={isCleared}
                 class="text-[10px] uppercase tracking-widest font-bold text-[color-mix(in_srgb,var(--text-color)_45%,transparent)] hover:text-[color-mix(in_srgb,var(--text-color)_70%,transparent)] transition-colors disabled:opacity-30"
             >
-                ↺ Desynchronize Matrix
+                ↺ Start over
             </button>
         </div>
 
@@ -194,8 +190,9 @@
             <div class="flex flex-col gap-3">
                 <span
                     class="text-[10px] text-[color-mix(in_srgb,var(--text-color)_40%,transparent)] font-mono uppercase tracking-widest font-bold block mb-1 px-1"
-                    >Source Relic Matrices</span
                 >
+                    Items
+                </span>
                 {#each leftNodes as leftItem (leftItem.id)}
                     {@const isSelected = selectedLeftId === leftItem.id}
                     {@const isAlreadyMatched =
@@ -219,14 +216,15 @@
                               : 'bg-[color-mix(in_srgb,var(--bg-color)_90%,black)] border-[color-mix(in_srgb,var(--text-color)_5%,transparent)] text-[color-mix(in_srgb,var(--text-color)_80%,transparent)] hover:border-[color-mix(in_srgb,var(--primary-color)_40%,transparent)] hover:bg-[var(--surface-color)]'}"
                     >
                         <div class="flex justify-between items-center">
-                            <span class="tracking-wide font-bold"
-                                >{leftItem.text}</span
-                            >
+                            <span class="tracking-wide font-bold">
+                                {leftItem.text}
+                            </span>
                             {#if isAlreadyMatched}
                                 <span
                                     class="text-[10px] text-emerald-500/70 font-bold"
-                                    >{isCleared ? '🔒 Bound' : '↺ Unlink'}</span
                                 >
+                                    {isCleared ? '🔒 Paired' : '↺ Undo'}
+                                </span>
                             {:else if isSelected}
                                 <span
                                     class="w-1.5 h-1.5 rounded-full bg-[var(--primary-color)] animate-ping"
@@ -240,8 +238,9 @@
             <div class="flex flex-col gap-3">
                 <span
                     class="text-[10px] text-[color-mix(in_srgb,var(--text-color)_40%,transparent)] font-mono uppercase tracking-widest font-bold block mb-1 px-1"
-                    >Anchor Alignment Deck</span
                 >
+                    Matches
+                </span>
                 {#each rightNodes as rightItem (rightItem.id)}
                     {@const isAlreadyMatched =
                         isCleared || isRightBonded(rightItem.id)}
@@ -268,9 +267,9 @@
                         <div class="flex justify-between items-center">
                             <span class="tracking-wide">{rightItem.text}</span>
                             {#if isAlreadyMatched}
-                                <span class="text-xs text-emerald-400/80"
-                                    >✓ Connected</span
-                                >
+                                <span class="text-xs text-emerald-400/80">
+                                    ✓ Connected
+                                </span>
                             {/if}
                         </div>
                     </div>
@@ -299,7 +298,7 @@
                 disabled={isVerifying || bondedCount !== totalPairsCount}
                 class="w-full mt-4 px-8 py-3 rounded-xl font-bold uppercase tracking-wider text-sm transition-transform disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-95 bg-[var(--primary-color)] text-[var(--bg-color)]"
             >
-                {isVerifying ? 'Synchronizing…' : 'Verify Links'}
+                {isVerifying ? 'Checking…' : 'Check pairs'}
             </button>
         {/if}
 
@@ -307,7 +306,7 @@
             <div
                 class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-bold text-amber-400"
             >
-                ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} Coins Secured!
+                ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} coins earned!
             </div>
         {/if}
     </div>

@@ -12,7 +12,7 @@
     let isVerifying = $state(false);
     let feedbackMessages = $state(
         untrack(() => isAlreadyCleared)
-            ? [{ type: 'success', text: 'Sector cleared in a previous run.' }]
+            ? [{ type: 'success', text: 'You already solved this one!' }]
             : [],
     );
 
@@ -64,7 +64,7 @@
                 }
 
                 feedbackMessages = [
-                    { text: 'Correct! You may proceed.', type: 'success' },
+                    { text: 'Correct! Nice work.', type: 'success' },
                     ...toInfoMessages(feedback),
                 ];
             },
@@ -72,7 +72,7 @@
                 isVerifying = false;
                 isCorrect = false;
                 feedbackMessages = [
-                    { text: 'Wrong answer, try again.', type: 'error' },
+                    { text: 'Not quite! Try again.', type: 'error' },
                     ...toInfoMessages(feedback),
                 ];
             },
@@ -86,8 +86,7 @@
     <BlockHeader
         icon={data.game_icon || '❓'}
         title={data.game_title || 'Quiz Time'}
-        instructions={data.instructions ||
-            'Select the correct data parameters.'}
+        instructions={data.instructions || 'Pick the right answer.'}
         isRequired={data.is_required}
         {isCorrect}
         xpReward={data.xp_reward}
@@ -150,10 +149,10 @@
                     : 'bg-[var(--primary-color)] text-[var(--bg-color)]'}"
             >
                 {isCorrect
-                    ? 'Victory Achieved'
+                    ? 'Solved!'
                     : isVerifying
                       ? 'Verifying…'
-                      : 'Submit Answer'}
+                      : 'Check answer'}
             </button>
 
             <div class="flex flex-col gap-1" aria-live="polite">
@@ -181,7 +180,7 @@
                 <div
                     class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-bold text-amber-400 animate-bounce-in"
                 >
-                    ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} Coins Secured!
+                    ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} coins earned!
                 </div>
             {/if}
         </div>

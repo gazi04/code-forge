@@ -12,8 +12,8 @@
     let isVerifying = $state(false);
     let feedbackMsg = $state(
         untrack(() => isAlreadyCleared)
-            ? '✨ Codebase verified. Hotfixes are fully integrated.'
-            : 'Inspect the codebase thoroughly.',
+            ? '✨ All bugs fixed! Great debugging.'
+            : 'Find the bugs! Click a line to check it.',
     );
     let feedbackStatus = $state(
         untrack(() => isAlreadyCleared) ? 'success' : 'info',
@@ -49,8 +49,8 @@
         activeLineIdx = null;
         isCleared = isAlreadyCleared;
         feedbackMsg = isAlreadyCleared
-            ? '✨ Codebase verified. Hotfixes are fully integrated.'
-            : 'Inspect the codebase thoroughly. Click any line to analyze its state.';
+            ? '✨ All bugs fixed! Great debugging.'
+            : 'Find the bugs! Click a line to check it.';
         feedbackStatus = isAlreadyCleared ? 'success' : 'info';
     }
 
@@ -67,10 +67,10 @@
             const targetLine = processedLines[idx];
 
             if (targetLine.type === 'clean') {
-                feedbackMsg = `⚡ Line ${idx + 1} looks clean! No syntax abnormalities detected here.`;
+                feedbackMsg = `⚡ Line ${idx + 1} looks fine. No bug here!`;
                 feedbackStatus = 'info';
             } else {
-                feedbackMsg = `🔍 Line ${idx + 1} seems corrupted. Select an automated hotfix payload below!`;
+                feedbackMsg = `🔍 Line ${idx + 1} has a bug! Pick the right fix.`;
                 feedbackStatus = 'warning';
             }
         }
@@ -84,11 +84,10 @@
         activeLineIdx = null; // Close option tray
 
         if (pendingBuggyLines === 0) {
-            feedbackMsg =
-                'All anomalies patched. Run integrity verification to confirm.';
+            feedbackMsg = 'Every line has a fix. Press "Check my fixes"!';
             feedbackStatus = 'info';
         } else {
-            feedbackMsg = `Patch staged. Lines still awaiting a fix: ${pendingBuggyLines}.`;
+            feedbackMsg = `Fix picked. Bugs left: ${pendingBuggyLines}.`;
             feedbackStatus = 'info';
         }
     }
@@ -99,7 +98,7 @@
         }
 
         isVerifying = true;
-        feedbackMsg = 'Running integrity verification…';
+        feedbackMsg = 'Checking your fixes…';
         feedbackStatus = 'info';
 
         // Send each buggy line's chosen replacement, keyed by line index.
@@ -117,8 +116,7 @@
                 processedLines.forEach((line) => {
                     line.fixed = true;
                 });
-                feedbackMsg =
-                    '🎉 Integrity Restored! All hidden compilation anomalies have been purged successfully.';
+                feedbackMsg = '🎉 You did it! All bugs are fixed.';
                 feedbackStatus = 'success';
 
                 if (rewards.xp > 0) {
@@ -128,7 +126,7 @@
             onIncorrect: () => {
                 isVerifying = false;
                 feedbackMsg =
-                    'Verification failed. One or more patches are incorrect—review the lines and try again.';
+                    'Not quite! Some fixes are wrong. Look again and try again.';
                 feedbackStatus = 'warning';
             },
         });
@@ -141,7 +139,7 @@
     <BlockHeader
         icon={data.game_icon || '🐛'}
         title={data.game_title || 'Bug Hunt'}
-        instructions={data.instructions || 'Identify and patch the anomalies.'}
+        instructions={data.instructions || 'Find the bugs and fix them.'}
         isRequired={data.is_required}
         {isCorrect}
         xpReward={data.xp_reward}
@@ -153,10 +151,9 @@
             <div
                 class="px-3 py-1.5 bg-[var(--surface-color)] border border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] text-[color-mix(in_srgb,var(--text-color)_60%,transparent)] rounded-md"
             >
-                Patches Pending: <span
-                    class="font-bold text-[var(--text-color)]"
-                    >{isCleared ? '0' : pendingBuggyLines}</span
-                >
+                Bugs left: <span class="font-bold text-[var(--text-color)]">
+                    {isCleared ? '0' : pendingBuggyLines}
+                </span>
             </div>
 
             <button
@@ -164,7 +161,7 @@
                 disabled={isCleared}
                 class="text-[10px] uppercase tracking-widest font-bold text-[color-mix(in_srgb,var(--text-color)_45%,transparent)] hover:text-[color-mix(in_srgb,var(--text-color)_70%,transparent)] transition-colors disabled:opacity-30"
             >
-                ↺ Reload Original Sandbox
+                ↺ Start over
             </button>
         </div>
 
@@ -210,11 +207,11 @@
 
                     <div class="px-3 text-xs select-none">
                         {#if line.type === 'buggy' && line.fixed}
-                            <span class="text-emerald-500/80">✨ Patched</span>
+                            <span class="text-emerald-500/80">✨ Fixed</span>
                         {:else if line.type === 'buggy' && line.selected}
-                            <span class="text-amber-400 font-bold"
-                                >◌ Staged</span
-                            >
+                            <span class="text-amber-400 font-bold">
+                                ◌ Picked
+                            </span>
                         {/if}
                     </div>
                 </div>
@@ -225,8 +222,9 @@
                     >
                         <span
                             class="text-[10px] text-[var(--primary-color)] uppercase tracking-widest font-bold block mb-1"
-                            >Select Patch Modification:</span
                         >
+                            Pick the right fix:
+                        </span>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {#each line.choices as option (option)}
                                 <button
@@ -266,7 +264,7 @@
                 disabled={isVerifying || pendingBuggyLines > 0}
                 class="w-full mt-4 px-8 py-3 rounded-xl font-bold uppercase tracking-wider text-sm transition-transform disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-95 bg-[var(--primary-color)] text-[var(--bg-color)]"
             >
-                {isVerifying ? 'Verifying…' : 'Verify Patches'}
+                {isVerifying ? 'Verifying…' : 'Check my fixes'}
             </button>
         {/if}
 
@@ -274,7 +272,7 @@
             <div
                 class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-bold text-amber-400"
             >
-                ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} Coins Secured!
+                ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} coins earned!
             </div>
         {/if}
     </div>

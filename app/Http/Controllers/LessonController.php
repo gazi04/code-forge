@@ -51,7 +51,7 @@ class LessonController extends Controller
 
         if ($result->status === 'requirements_not_met') {
             return back()->withErrors([
-                'error' => 'You must complete all mandatory encounters before advancing.',
+                'error' => 'Finish the challenges marked "Required" first.',
             ]);
         }
 

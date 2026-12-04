@@ -16,7 +16,7 @@
     let isVerifying = $state(false);
     let gameFeedback = $state(
         untrack(() => isAlreadyCleared)
-            ? '✨ Sequence fully restored and verified.'
+            ? '✨ Everything is in the right order!'
             : 'Click an item to select it...',
     );
     let feedbackStatus = $state(
@@ -61,14 +61,14 @@
         }
 
         isVerifying = true;
-        gameFeedback = 'Verifying alignment…';
+        gameFeedback = 'Checking your order…';
         feedbackStatus = 'info';
 
         claimMicroReward(lessonSlug, index, [...dynamicList], {
             onCorrect: (rewards) => {
                 isVerifying = false;
                 isCleared = true;
-                gameFeedback = `🎉 Order Restored! You aligned the sequence perfectly in ${attemptsCount} interactions.`;
+                gameFeedback = `🎉 You did it! Perfect order in ${attemptsCount} swaps.`;
                 feedbackStatus = 'success';
 
                 if (rewards.xp > 0) {
@@ -78,7 +78,7 @@
             onIncorrect: () => {
                 isVerifying = false;
                 gameFeedback =
-                    'The sequence matrix is still unstable—keep sorting!';
+                    'Not quite! Some items are in the wrong spot. Keep swapping!';
                 feedbackStatus = 'info';
             },
         });
@@ -99,9 +99,8 @@
 >
     <BlockHeader
         icon={data.game_icon || '📜'}
-        title={data.game_title || 'Sequence Alignment'}
-        instructions={data.instructions ||
-            'Restore the proper chronological order.'}
+        title={data.game_title || 'Put in Order'}
+        instructions={data.instructions || 'Put the steps in the right order.'}
         isRequired={data.is_required}
         {isCorrect}
         xpReward={data.xp_reward}
@@ -113,9 +112,9 @@
             <div
                 class="px-3 py-1.5 bg-[var(--surface-color)] border border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] text-[color-mix(in_srgb,var(--text-color)_60%,transparent)] rounded-md"
             >
-                Swaps Made: <span class="font-bold text-[var(--text-color)]"
-                    >{attemptsCount}</span
-                >
+                Swaps Made: <span class="font-bold text-[var(--text-color)]">
+                    {attemptsCount}
+                </span>
             </div>
 
             <button
@@ -123,7 +122,7 @@
                 disabled={isCleared}
                 class="text-[10px] uppercase tracking-widest font-bold text-[color-mix(in_srgb,var(--text-color)_45%,transparent)] hover:text-[color-mix(in_srgb,var(--text-color)_70%,transparent)] transition-colors disabled:opacity-30"
             >
-                ↺ Reset Order
+                ↺ Start over
             </button>
         </div>
 
@@ -189,7 +188,7 @@
                 disabled={isVerifying || dynamicList.length === 0}
                 class="w-full mt-4 px-8 py-3 rounded-xl font-bold uppercase tracking-wider text-sm transition-transform disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.01] active:scale-95 bg-[var(--primary-color)] text-[var(--bg-color)]"
             >
-                {isVerifying ? 'Verifying…' : 'Verify Sequence'}
+                {isVerifying ? 'Verifying…' : 'Check order'}
             </button>
         {/if}
 
@@ -197,7 +196,7 @@
             <div
                 class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-bold text-amber-400"
             >
-                ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} Coins Secured!
+                ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} coins earned!
             </div>
         {/if}
     </div>

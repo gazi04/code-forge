@@ -1,8 +1,8 @@
 <script>
     let {
         icon = '🎮',
-        title = 'System Challenge',
-        instructions = 'Follow the directives to proceed.',
+        title = 'Challenge',
+        instructions = 'Follow the steps to finish this challenge.',
         isRequired = false,
         isCorrect = false,
         xpReward = 0,
@@ -51,7 +51,7 @@
         <div
             class="text-xs font-mono text-[var(--primary-color)] animate-bounce"
         >
-            Loot Acquired!
+            Rewards earned!
         </div>
     {/if}
 </div>

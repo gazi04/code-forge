@@ -138,7 +138,7 @@
                 <p
                     class="text-[var(--text-color)] opacity-40 font-mono text-sm"
                 >
-                    Error 404: Directives not found in the archives.
+                    This lesson is empty for now. Check back soon!
                 </p>
             </div>
         {:else}
@@ -158,7 +158,7 @@
                         <div
                             class="absolute -top-3 right-6 z-30 pointer-events-none bg-emerald-500/10 backdrop-blur border border-emerald-500/40 text-emerald-400 text-[10px] font-mono tracking-widest uppercase px-2.5 py-1 rounded-md shadow-[0_0_15px_rgba(16,185,129,0.15)]"
                         >
-                            ✓ Verified Clear
+                            ✓ Done
                         </div>
                     {/if}
 
@@ -176,9 +176,7 @@
                         <div
                             class="p-4 bg-red-950/30 border border-red-500/50 text-red-400 rounded-md font-mono text-sm shadow-[0_0_15px_rgba(239,68,68,0.1)]"
                         >
-                            > _Unknown block execution halted: <strong
-                                >{block.type}</strong
-                            >
+                            This part of the lesson can't load right now.
                         </div>
                     {/if}
                 </div>
@@ -195,7 +193,7 @@
                     href="/lessons/{previous_lesson_slug}"
                     class="px-5 py-3 rounded-xl border border-[color-mix(in_srgb,var(--text-color)_10%,transparent)] bg-surface text-sm font-bold uppercase tracking-wider text-[var(--text-color)] opacity-70 hover:opacity-100 hover:border-[var(--text-color)] transition-all flex items-center gap-2"
                 >
-                    <span>←</span> Retreat
+                    <span>←</span> Back
                 </Link>
             {/if}
         </div>
@@ -207,7 +205,7 @@
                     disabled={claimForm.processing}
                     class="px-6 py-3 rounded-xl bg-[var(--primary-color)] text-sm font-black uppercase tracking-widest text-[var(--bg-color)] shadow-[0_4px_20px_color-mix(in_srgb,var(--primary-color)_30%,transparent)] hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-60"
                 >
-                    {claimForm.processing ? 'Saving Progress...' : 'Advance'}
+                    {claimForm.processing ? 'Saving...' : 'Next'}
                     <span>→</span>
                 </button>
             {:else}
@@ -218,7 +216,7 @@
                     style="background: var(--primary-color); box-shadow: 0 4px 25px color-mix(in srgb, var(--primary-color) 40%, transparent);"
                 >
                     🏆 {claimForm.processing
-                        ? 'Securing Spoils...'
+                        ? 'Collecting rewards...'
                         : 'Finish Quest'}
                 </button>
             {/if}
@@ -233,11 +231,12 @@
             <div class="flex-1 flex flex-col gap-1">
                 <span
                     class="text-[10px] uppercase tracking-widest font-black text-rose-500"
-                    >Access Denied</span
                 >
-                <span class="font-mono text-sm font-medium leading-relaxed"
-                    >{errorMessage}</span
-                >
+                    Not yet!
+                </span>
+                <span class="font-mono text-sm font-medium leading-relaxed">
+                    {errorMessage}
+                </span>
             </div>
             <button
                 onclick={() => (errorMessage = '')}
