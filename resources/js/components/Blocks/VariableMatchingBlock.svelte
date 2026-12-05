@@ -1,6 +1,7 @@
 <script>
     import { onMount, untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
@@ -305,11 +306,7 @@
         {/if}
 
         {#if claimedRewards}
-            <div
-                class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-bold text-amber-400"
-            >
-                ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} coins earned!
-            </div>
+            <RewardBadge xp={claimedRewards.xp} coins={claimedRewards.coins} />
         {/if}
     </div>
 </div>

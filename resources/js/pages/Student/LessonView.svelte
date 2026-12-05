@@ -155,6 +155,7 @@
             {#each blocks as block, index (index)}
                 <div
                     bind:this={blockRefs[index]}
+                    data-block-index={index}
                     class="block-wrapper relative"
                 >
                     {#if index === firstIncompleteIndex && firstIncompleteIndex > 0}

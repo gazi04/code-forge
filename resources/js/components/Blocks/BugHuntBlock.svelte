@@ -1,6 +1,7 @@
 <script>
     import { onMount, untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
@@ -220,7 +221,7 @@
 
                 {#if isLineActive && line.type === 'buggy' && !line.fixed}
                     <div
-                        class="w-full pl-10 pr-4 py-3 bg-[color-mix(in_srgb,var(--bg-color)_60%,transparent)] border-y border-[color-mix(in_srgb,var(--text-color)_5%,transparent)] flex flex-col gap-2 my-1 animate-fadeIn"
+                        class="w-full pl-10 pr-4 py-3 bg-[color-mix(in_srgb,var(--bg-color)_60%,transparent)] border-y border-[color-mix(in_srgb,var(--text-color)_5%,transparent)] flex flex-col gap-2 my-1 animate-fade-in"
                     >
                         <span
                             class="text-[10px] text-[var(--primary-color)] uppercase tracking-widest font-bold block mb-1"
@@ -271,11 +272,7 @@
         {/if}
 
         {#if claimedRewards}
-            <div
-                class="mt-3 inline-flex items-center gap-2 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 rounded-lg text-xs font-bold text-amber-400"
-            >
-                ✨ +{claimedRewards.xp} XP & +{claimedRewards.coins} coins earned!
-            </div>
+            <RewardBadge xp={claimedRewards.xp} coins={claimedRewards.coins} />
         {/if}
     </div>
 </div>

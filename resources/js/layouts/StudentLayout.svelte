@@ -391,23 +391,4 @@
         -webkit-backdrop-filter: var(--card-backdrop);
         transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
     }
-
-    .animate-bounce-in {
-        animation: bounce-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-    }
-
-    @keyframes bounce-in {
-        0% {
-            transform: scale(0.3);
-            opacity: 0;
-        }
-        50% {
-            transform: scale(1.05);
-            opacity: 1;
-        }
-        100% {
-            transform: scale(1);
-            opacity: 1;
-        }
-    }
 </style>

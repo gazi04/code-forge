@@ -1,11 +1,13 @@
 <script>
     import { untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
+    import { blockFeedback } from '@/lib/feedback';
     import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
-    let _claimedRewards = $state(null);
+    let claimedRewards = $state(null);
 
     let statusMessage = $state(
         untrack(() => isAlreadyCleared)
@@ -51,7 +53,7 @@
         if (data.max_commands && commandQueue.length >= data.max_commands) {
             statusMessage = `⚠️ Limit reached! Max ${data.max_commands} commands.`;
             statusType = 'error';
-            playSound('wrong');
+            blockFeedback(index, 'wrong');
 
             return;
         }
@@ -135,7 +137,7 @@
                     statusMessage =
                         '💥 Bump! You walked off the map. Try a different path.';
                     statusType = 'error';
-                    playSound('wrong');
+                    blockFeedback(index, 'wrong');
                     isExecuting = false;
 
                     return;
@@ -145,7 +147,7 @@
                     statusMessage =
                         '🪨 Thud! You walked into a wall. Try a different path.';
                     statusType = 'error';
-                    playSound('wrong');
+                    blockFeedback(index, 'wrong');
                     isExecuting = false;
 
                     return;
@@ -183,7 +185,7 @@
             statusMessage =
                 '🛑 So close! You stopped before the goal. Add more moves.';
             statusType = 'error';
-            playSound('wrong');
+            blockFeedback(index, 'wrong');
         }
     }
 
@@ -392,4 +394,10 @@
             </div>
         </div>
     </div>
+
+    {#if claimedRewards}
+        <div class="px-4 pb-4 sm:px-6">
+            <RewardBadge xp={claimedRewards.xp} coins={claimedRewards.coins} />
+        </div>
+    {/if}
 </div>

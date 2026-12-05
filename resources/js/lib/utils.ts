@@ -6,6 +6,7 @@ import { router } from '@inertiajs/svelte';
 import { clsx } from 'clsx';
 import type { ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { blockFeedback } from '@/lib/feedback';
 import { playSound } from '@/lib/sound';
 
 export function cn(...inputs: ClassValue[]) {
@@ -56,29 +57,32 @@ export function claimMicroReward(
                     : [];
 
                 if (res.status === 'incorrect') {
-                    playSound('wrong');
+                    blockFeedback(blockIndex, 'wrong');
                     callbacks.onIncorrect?.(feedback);
 
                     return;
                 }
 
                 if (res.status === 'already_completed') {
-                    playSound('correct');
+                    blockFeedback(blockIndex, 'already');
                     callbacks.onCorrect?.({ xp: 0, coins: 0 }, feedback);
 
                     return;
                 }
 
-                playSound('correct');
-                playSound('coin', 250);
+                // Only what the server really awarded — never a made-up default.
+                const rewards = {
+                    xp: res.total_xp_earned ?? 0,
+                    coins: res.coins_earned ?? 0,
+                };
 
-                callbacks.onCorrect?.(
-                    {
-                        xp: res.total_xp_earned || 15,
-                        coins: res.coins_earned || 5,
-                    },
-                    feedback,
-                );
+                blockFeedback(blockIndex, 'correct');
+
+                if (rewards.xp > 0 || rewards.coins > 0) {
+                    playSound('coin', 250);
+                }
+
+                callbacks.onCorrect?.(rewards, feedback);
             },
         },
     );
