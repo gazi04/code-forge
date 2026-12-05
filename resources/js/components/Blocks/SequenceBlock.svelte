@@ -1,12 +1,14 @@
 <script>
     import { onMount, untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
+    let failedAttempts = $state(0);
 
     // The server now ships the items pre-shuffled (the correct order is never
     // sent to the client); we only use them as the starting layout.
@@ -80,6 +82,7 @@
             },
             onIncorrect: () => {
                 isVerifying = false;
+                failedAttempts++;
                 gameFeedback =
                     'Not quite! Some items are in the wrong spot. Keep swapping!';
                 feedbackStatus = 'info';
@@ -184,6 +187,8 @@
         >
             {gameFeedback}
         </div>
+
+        <HintBox hint={data.hint} {failedAttempts} isSolved={isCorrect} />
 
         {#if !isCleared}
             <button

@@ -63,6 +63,7 @@ Multiple or single choice question. Use to test recall or concept understanding.
     "question_type": "single | multiple",
     "question": "String — the question text",
     "is_required": true,
+    "hint": "Optional nudge, offered after 2 wrong tries",
     "game_icon": "❓",
     "game_title": "String",
     "instructions": "String",
@@ -94,6 +95,7 @@ In-browser code execution against test cases. Python via Pyodide; JS via native 
     "initial_code": "# starter code the student sees",
     "solution_code": "# kept secret, for reference only",
     "is_required": false,
+    "hint": "Optional nudge, offered after 2 wrong tries",
     "game_icon": "🖥️",
     "game_title": "String",
     "instructions": "String",
@@ -128,6 +130,7 @@ Grid-based programming puzzle. Student builds a command queue (FORWARD, TURN_LEF
     "map_layout": "S . . #\n. # . #\n. . . E",
     "max_commands": 8,
     "is_required": false,
+    "hint": "Optional nudge, offered after 2 wrong tries",
     "game_icon": "🏃",
     "game_title": "String",
     "instructions": "String",
@@ -158,6 +161,7 @@ Student restores shuffled items to the correct order by swapping pairs. Teaches 
       { "value": "Step 3 text" }
     ],
     "is_required": false,
+    "hint": "Optional nudge, offered after 2 wrong tries",
     "game_icon": "📜",
     "game_title": "String",
     "instructions": "String",
@@ -192,6 +196,7 @@ Student clicks buggy code lines and picks the correct fix from 3 options (correc
       { "type": "clean", "displayed_text": "greet('World')" }
     ],
     "is_required": false,
+    "hint": "Optional nudge, offered after 2 wrong tries",
     "game_icon": "🐛",
     "game_title": "String",
     "instructions": "String",
@@ -220,6 +225,7 @@ Student connects left-column items to their right-column matches. Teaches vocabu
       { "left_item": "bool", "right_item": "True or False" }
     ],
     "is_required": false,
+    "hint": "Optional nudge, offered after 2 wrong tries",
     "game_icon": "🔗",
     "game_title": "String",
     "instructions": "String",
@@ -243,6 +249,7 @@ Student connects left-column items to their right-column matches. Teaches vocabu
 | **Coins** | Block default: 10. Lesson default: varies. Used as in-app currency. |
 | **Level** | Calculated by `ProgressionService`. Every level-up triggers confetti modal via `flash.game_result.leveled_up`. |
 | **Streak** | Incremented by `ProgressionService` on daily activity. Shown in nav. |
+| **`hint`** | Optional on every interactive block (max 300 chars). After 2 wrong tries the student can tap "Need a hint?" to see it. Write a nudge, never the answer. |
 | **`is_required`** | When `true` on a block, student cannot submit the lesson until that block is cleared. Use for core concept validation only — not every block. |
 | **`is_boss`** | Lesson flag. Boss lessons should be harder and grant more XP/coins. Not yet rendered differently — mark for future feature. |
 

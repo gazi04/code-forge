@@ -1,12 +1,14 @@
 <script>
     import { onMount, untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
+    let failedAttempts = $state(0);
 
     // The server ships the two columns already split and shuffled — the
     // pairing itself is never sent to the client, so links can only be
@@ -141,6 +143,7 @@
             },
             onIncorrect: () => {
                 isVerifying = false;
+                failedAttempts++;
                 bonds = {};
                 selectedLeftId = null;
                 networkFeedback =
@@ -294,6 +297,8 @@
         >
             {networkFeedback}
         </div>
+
+        <HintBox hint={data.hint} {failedAttempts} isSolved={isCorrect} />
 
         {#if !isCleared}
             <button

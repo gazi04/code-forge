@@ -88,3 +88,18 @@ it('strips solution_code and hidden test outputs from code challenges', function
         ->and($data['test_cases'][1])->not->toHaveKey('expected_output')
         ->and($data['test_cases'][1])->not->toHaveKey('setup_code');
 });
+
+it('keeps the author hint on every interactive block type', function (string $type) {
+    $blocks = [['type' => $type, 'data' => ['hint' => 'Look at the first line again.']]];
+
+    $result = $this->sanitizer->sanitize($blocks);
+
+    expect($result[0]['data']['hint'])->toBe('Look at the first line again.');
+})->with([
+    'quiz',
+    'code_challenge',
+    'labyrinth_challenge',
+    'sequence_challenge',
+    'bughunt_challenge',
+    'variable_matching_challenge',
+]);

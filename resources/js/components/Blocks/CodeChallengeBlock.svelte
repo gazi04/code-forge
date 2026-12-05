@@ -1,12 +1,14 @@
 <script>
     import { onMount, untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { blockFeedback } from '@/lib/feedback';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
+    let failedAttempts = $state(0);
 
     let userCode = $state(untrack(() => data.initial_code) || '');
     let terminalOutput = $state(
@@ -101,6 +103,7 @@
             } else {
                 terminalOutput +=
                     "\n❌ Not quite! Some tests didn't pass. Change your code and try again.";
+                failedAttempts++;
                 blockFeedback(index, 'wrong');
             }
         }
@@ -212,6 +215,13 @@
             {/if}
         </div>
     </div>
+
+    <HintBox
+        hint={data.hint}
+        {failedAttempts}
+        isSolved={isCorrect}
+        class="px-4 pt-4 pb-4 sm:px-6"
+    />
 
     {#if claimedRewards}
         <div class="px-4 pb-4 sm:px-6">

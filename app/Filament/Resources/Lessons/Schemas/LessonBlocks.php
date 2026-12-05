@@ -90,6 +90,8 @@ class LessonBlocks
                     ->collapsible()
                     ->itemLabel(fn (array $state): ?string => $state['name'] ?? null),
 
+                static::hintField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('xp_reward')
                         ->label('Bonus XP')
@@ -169,6 +171,8 @@ class LessonBlocks
                     ->collapsible()
                     ->columnSpanFull(),
 
+                static::hintField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('xp_reward')
                         ->label('Bonus XP')
@@ -218,6 +222,8 @@ class LessonBlocks
                 DungeonGridBuilder::make('map_layout')
                     ->label('Dungeon Grid Map Canvas Workbench')
                     ->columnSpanFull(),
+
+                static::hintField(),
 
                 Grid::make(2)->schema([
                     TextInput::make('xp_reward')
@@ -276,6 +282,8 @@ class LessonBlocks
                     ->minItems(2)
                     ->createItemButtonLabel('Add Sequence Step')
                     ->columnSpanFull(),
+
+                static::hintField(),
 
                 Grid::make(2)->schema([
                     TextInput::make('xp_reward')
@@ -368,6 +376,8 @@ class LessonBlocks
                     ->minItems(1)
                     ->columnSpanFull(),
 
+                static::hintField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('xp_reward')
                         ->label('Bonus XP')
@@ -434,6 +444,8 @@ class LessonBlocks
                     ->createItemButtonLabel('Add New Correlation Pair')
                     ->columnSpanFull(),
 
+                static::hintField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('xp_reward')
                         ->label('Bonus XP')
@@ -461,5 +473,19 @@ class LessonBlocks
             static::bugHunting(),
             static::variableMatching(),
         ];
+    }
+
+    /**
+     * Optional author-written nudge, revealed to the student on request after
+     * repeated wrong tries (see HintBox.svelte).
+     */
+    private static function hintField(): Textarea
+    {
+        return Textarea::make('hint')
+            ->label('Hint (optional)')
+            ->helperText("Shown as a 'Need a hint?' button after the student gets this wrong twice. Give a nudge, not the answer.")
+            ->maxLength(300)
+            ->rows(2)
+            ->columnSpanFull();
     }
 }

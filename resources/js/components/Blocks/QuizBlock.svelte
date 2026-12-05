@@ -1,12 +1,14 @@
 <script>
     import { untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { playSound } from '@/lib/sound';
     import { claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
+    let failedAttempts = $state(0);
 
     let selectedIndexes = $state([]);
     let isSubmitted = $state(untrack(() => isAlreadyCleared));
@@ -74,6 +76,7 @@
             onIncorrect: (feedback) => {
                 isVerifying = false;
                 isCorrect = false;
+                failedAttempts++;
                 feedbackMessages = [
                     { text: 'Not quite! Try again.', type: 'error' },
                     ...toInfoMessages(feedback),
@@ -186,5 +189,7 @@
                 />
             {/if}
         </div>
+
+        <HintBox hint={data.hint} {failedAttempts} isSolved={isCorrect} />
     </div>
 </div>

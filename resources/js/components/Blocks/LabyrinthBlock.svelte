@@ -1,6 +1,7 @@
 <script>
     import { untrack } from 'svelte';
     import BlockHeader from '@/components/Blocks/BlockHeader.svelte';
+    import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { blockFeedback } from '@/lib/feedback';
     import { playSound } from '@/lib/sound';
@@ -8,6 +9,7 @@
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
+    let failedAttempts = $state(0);
 
     let statusMessage = $state(
         untrack(() => isAlreadyCleared)
@@ -137,6 +139,7 @@
                     statusMessage =
                         '💥 Bump! You walked off the map. Try a different path.';
                     statusType = 'error';
+                    failedAttempts++;
                     blockFeedback(index, 'wrong');
                     isExecuting = false;
 
@@ -147,6 +150,7 @@
                     statusMessage =
                         '🪨 Thud! You walked into a wall. Try a different path.';
                     statusType = 'error';
+                    failedAttempts++;
                     blockFeedback(index, 'wrong');
                     isExecuting = false;
 
@@ -185,6 +189,7 @@
             statusMessage =
                 '🛑 So close! You stopped before the goal. Add more moves.';
             statusType = 'error';
+            failedAttempts++;
             blockFeedback(index, 'wrong');
         }
     }
@@ -272,6 +277,8 @@
             >
                 {statusMessage}
             </div>
+
+            <HintBox hint={data.hint} {failedAttempts} isSolved={isCorrect} />
         </div>
 
         <div class="lg:col-span-7 flex flex-col justify-between w-full">
