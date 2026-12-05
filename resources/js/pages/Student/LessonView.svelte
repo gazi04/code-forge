@@ -10,6 +10,8 @@
     import VariableMatchingBlock from '../../components/Blocks/VariableMatchingBlock.svelte';
     import LessonHeader from '../../components/LessonHeader.svelte';
     import Layout from '../../layouts/StudentLayout.svelte';
+    import { nudgeBlock } from '@/lib/feedback';
+    import { prefersReducedMotion } from '@/lib/motion';
     import { playSound } from '@/lib/sound';
 
     let {
@@ -27,14 +29,24 @@
 
     let blockRefs = $state([]);
 
-    let firstIncompleteIndex = $derived(
+    // Required blocks the student still has to clear before moving on. Props
+    // reload after every block claim, so this shrinks as they solve them.
+    let missingRequiredIndices = $derived(
         is_completed
-            ? -1
-            : blocks.findIndex(
-                  (block, i) =>
-                      (block.data?.is_required ?? false) &&
-                      !cleared_block_indices.includes(i),
+            ? []
+            : blocks.flatMap((block, i) =>
+                  (block.data?.is_required ?? false) &&
+                  !cleared_block_indices.includes(i)
+                      ? [i]
+                      : [],
               ),
+    );
+    let firstIncompleteIndex = $derived(missingRequiredIndices[0] ?? -1);
+    let isAdvanceLocked = $derived(missingRequiredIndices.length > 0);
+    let lockedMessage = $derived(
+        missingRequiredIndices.length === 1
+            ? 'Finish 1 more required challenge to go on'
+            : `Finish ${missingRequiredIndices.length} more required challenges to go on`,
     );
 
     const blockRegistry = {
@@ -51,21 +63,38 @@
 
     let errorMessage = $state('');
 
+    function scrollToBlock(index) {
+        const el = blockRefs[index];
+
+        if (!el) {
+            return;
+        }
+
+        const top = el.getBoundingClientRect().top + window.scrollY - 96;
+        window.scrollTo({
+            top,
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+    }
+
     onMount(async () => {
         if (firstIncompleteIndex > 0) {
             await tick();
-            const el = blockRefs[firstIncompleteIndex];
-
-            if (el) {
-                const top =
-                    el.getBoundingClientRect().top + window.scrollY - 96;
-                window.scrollTo({ top, behavior: 'smooth' });
-            }
+            scrollToBlock(firstIncompleteIndex);
         }
     });
 
     function handleAdvanceOrFinish() {
         errorMessage = '';
+
+        // Show the student what's left instead of a round trip that the
+        // server would reject anyway (it still enforces the gate).
+        if (isAdvanceLocked) {
+            scrollToBlock(firstIncompleteIndex);
+            nudgeBlock(firstIncompleteIndex);
+
+            return;
+        }
 
         claimForm.post(`/lessons/${actualLesson.slug}/submit`, {
             preserveScroll: true,
@@ -209,24 +238,40 @@
             {/if}
         </div>
 
-        <div>
+        <div class="flex flex-col items-end gap-2">
+            {#if isAdvanceLocked}
+                <p
+                    class="text-xs sm:text-sm font-bold text-right text-[color-mix(in_srgb,var(--text-color)_70%,transparent)]"
+                    aria-live="polite"
+                >
+                    🔒 {lockedMessage}
+                </p>
+            {/if}
+
             {#if next_lesson_slug}
                 <button
                     onclick={handleAdvanceOrFinish}
                     disabled={claimForm.processing}
-                    class="px-6 py-3 rounded-xl bg-[var(--primary-color)] text-sm font-black uppercase tracking-widest text-[var(--bg-color)] shadow-[0_4px_20px_color-mix(in_srgb,var(--primary-color)_30%,transparent)] hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-60"
+                    class="px-6 py-3 rounded-xl bg-[var(--primary-color)] text-sm font-black uppercase tracking-widest text-[var(--bg-color)] shadow-[0_4px_20px_color-mix(in_srgb,var(--primary-color)_30%,transparent)] hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-60 {isAdvanceLocked
+                        ? 'opacity-60'
+                        : ''}"
                 >
                     {claimForm.processing ? 'Saving...' : 'Next'}
-                    <span>→</span>
+                    <span aria-hidden="true">
+                        {isAdvanceLocked ? '🔒' : '→'}
+                    </span>
                 </button>
             {:else}
                 <button
                     onclick={handleAdvanceOrFinish}
                     disabled={claimForm.processing}
-                    class="px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-60 text-[var(--bg-color)]"
+                    class="px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center gap-2 disabled:opacity-60 text-[var(--bg-color)] {isAdvanceLocked
+                        ? 'opacity-60'
+                        : ''}"
                     style="background: var(--primary-color); box-shadow: 0 4px 25px color-mix(in srgb, var(--primary-color) 40%, transparent);"
                 >
-                    🏆 {claimForm.processing
+                    {isAdvanceLocked ? '🔒' : '🏆'}
+                    {claimForm.processing
                         ? 'Collecting rewards...'
                         : 'Finish Quest'}
                 </button>

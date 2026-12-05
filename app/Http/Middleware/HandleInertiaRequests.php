@@ -55,6 +55,7 @@ class HandleInertiaRequests extends Middleware
                     'streak_count' => $request->user()->streak_count,
                     'streak_at_risk' => $request->user()->isStreakAtRisk(),
                     ...$request->user()->audioPreferences(),
+                    'accessibility_mode' => $request->user()->isAccessibilityModeEnabled(),
                     'equipped' => fn (): array => $this->equipped->resolveEquipped($request->user()),
                 ] : null,
             ],

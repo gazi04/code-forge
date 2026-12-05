@@ -236,3 +236,13 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* Same for students who turned on Accessibility Mode (set by lib/motion.ts). */
+html.accessibility-mode *,
+html.accessibility-mode ::before,
+html.accessibility-mode ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}

@@ -1,4 +1,5 @@
 import confetti from 'canvas-confetti';
+import { prefersReducedMotion } from '@/lib/motion';
 import { playSound } from '@/lib/sound';
 
 /**
@@ -6,10 +7,6 @@ import { playSound } from '@/lib/sound';
  * `wrong`: the answer was rejected.
  */
 export type BlockFeedbackKind = 'correct' | 'already' | 'wrong';
-
-function prefersReducedMotion(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 /** Resolve a theme CSS variable to its real value (Web Animations can't use var()). */
 function themeColor(element: Element, name: string, fallback: string): string {
@@ -103,6 +100,30 @@ export function blockFeedback(
 
         if (kind === 'correct') {
             burst(element);
+        }
+    } catch {
+        // Motion is a nice-to-have; it must never break the lesson.
+    }
+}
+
+/**
+ * Point the student at a block they still need to finish: a soft tap sound
+ * and a gentle pop once the page has scrolled to it.
+ */
+export function nudgeBlock(blockIndex: number): void {
+    playSound('tap');
+
+    try {
+        if (typeof window === 'undefined' || prefersReducedMotion()) {
+            return;
+        }
+
+        const element = document.querySelector<HTMLElement>(
+            `[data-block-index="${blockIndex}"]`,
+        );
+
+        if (element) {
+            setTimeout(() => pop(element), 400);
         }
     } catch {
         // Motion is a nice-to-have; it must never break the lesson.

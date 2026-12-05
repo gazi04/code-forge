@@ -2,6 +2,7 @@
     import confetti from 'canvas-confetti';
     import { onMount } from 'svelte';
     import { certificate } from '@/actions/App/Http/Controllers/WorldController';
+    import { prefersReducedMotion } from '@/lib/motion';
 
     let { worldSlug, worldName, bonusXp, bonusCoins, onclose } = $props();
 
@@ -10,6 +11,10 @@
     });
 
     function triggerConfetti() {
+        if (prefersReducedMotion()) {
+            return;
+        }
+
         const duration = 4000;
         const animationEnd = Date.now() + duration;
         const defaults = {

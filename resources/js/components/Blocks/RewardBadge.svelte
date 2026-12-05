@@ -1,5 +1,6 @@
 <script>
     import { onMount } from 'svelte';
+    import { prefersReducedMotion } from '@/lib/motion';
 
     /** Rewards actually granted by the server for this block. */
     let { xp = 0, coins = 0 } = $props();
@@ -12,7 +13,7 @@
     let label = $derived(`+${xp} XP and +${coins} coins earned`);
 
     onMount(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (prefersReducedMotion()) {
             shownXp = xp;
             shownCoins = coins;
 

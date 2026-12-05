@@ -5,6 +5,7 @@
     import AchievementToast from '@/components/AchievementToast.svelte';
     import StudentNav from '@/components/StudentNav.svelte';
     import WorldCompletionModal from '@/components/WorldCompletionModal.svelte';
+    import { prefersReducedMotion, setAccessibilityMode } from '@/lib/motion';
     import { playSound, setSoundEnabled } from '@/lib/sound';
 
     // Prop declaration in Svelte 5 format
@@ -13,6 +14,7 @@
     // Reactively watch Inertia's flash data
     let flash = $derived(page.props.flash);
     let user = $derived(page.props.auth.user);
+    let isAccessibilityMode = $derived(user?.accessibility_mode === true);
 
     // Local state for the modals
     let showLevelUpModal = $state(false);
@@ -36,6 +38,10 @@
         setSoundEnabled(user?.sound_effects ?? true);
     });
 
+    $effect(() => {
+        setAccessibilityMode(isAccessibilityMode);
+    });
+
     // One fanfare even when a level-up and a world completion arrive together,
     // delayed so it doesn't clash with the "correct" chime of the same claim.
     $effect(() => {
@@ -52,6 +58,10 @@
     });
 
     function triggerConfetti() {
+        if (prefersReducedMotion()) {
+            return;
+        }
+
         const duration = 3000;
         const animationEnd = Date.now() + duration;
         const defaults = {
@@ -177,13 +187,13 @@
               : `0 4px 20px -2px rgba(0, 0, 0, 0.4)`,
     );
 
-    let cardBackdrop = $derived(
-        isWorldActive && ui.card_style === 'glassy' ? 'blur(16px)' : 'none',
+    // Accessibility Mode: solid cards instead of see-through glass.
+    let isGlassy = $derived(
+        isWorldActive && ui.card_style === 'glassy' && !isAccessibilityMode,
     );
+    let cardBackdrop = $derived(isGlassy ? 'blur(16px)' : 'none');
     let computedSurfaceBg = $derived(
-        isWorldActive && ui.card_style === 'glassy'
-            ? `color-mix(in srgb, ${surface} 60%, transparent)`
-            : surface,
+        isGlassy ? `color-mix(in srgb, ${surface} 60%, transparent)` : surface,
     );
 
     let bgType = $derived(bg.style || 'solid');
@@ -235,7 +245,8 @@
 {/if}
 
 <div class="layout-container" style={cssVariables}>
-    {#if isWorldActive && bgImage !== 'none'}
+    <!-- Accessibility Mode: plain background, no busy image behind the text. -->
+    {#if isWorldActive && bgImage !== 'none' && !isAccessibilityMode}
         {#key bgImage}
             <div
                 class="environmental-bg"

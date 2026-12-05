@@ -108,6 +108,14 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         ];
     }
 
+    /**
+     * Whether the student turned on Accessibility Mode (less motion, plain backgrounds).
+     */
+    public function isAccessibilityModeEnabled(): bool
+    {
+        return (bool) (($this->preferences ?? [])['accessibility_mode'] ?? false);
+    }
+
     public function isStreakAtRisk(): bool
     {
         if ($this->streak_count === 0 || is_null($this->last_active_at)) {
