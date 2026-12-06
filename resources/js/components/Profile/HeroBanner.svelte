@@ -102,8 +102,9 @@
             >
                 <span
                     class="text-[color-mix(in_srgb,var(--text-color)_45%,transparent)]"
-                    >{xpPercent}% to Lv. {hero.level + 1}</span
                 >
+                    {xpPercent}% to Lv. {hero.level + 1}
+                </span>
                 <span
                     class="text-[color-mix(in_srgb,var(--primary-color)_80%,transparent)] transition-colors duration-500"
                 >
@@ -133,12 +134,14 @@
             <span class="text-lg leading-none">✨</span>
             <span
                 class="max-w-full truncate text-base font-black text-[var(--primary-color)] font-mono transition-colors duration-500"
-                >{hero.xp.toLocaleString()}</span
             >
+                {hero.xp.toLocaleString()}
+            </span>
             <span
                 class="text-[10px] font-mono uppercase tracking-widest text-[color-mix(in_srgb,var(--text-color)_30%,transparent)]"
-                >Total XP</span
             >
+                Total XP
+            </span>
         </div>
 
         {#if hero.coins != null}
@@ -148,12 +151,14 @@
                 <span class="text-lg leading-none">💰</span>
                 <span
                     class="max-w-full truncate text-base font-black text-yellow-400 font-mono"
-                    >{hero.coins.toLocaleString()}</span
                 >
+                    {hero.coins.toLocaleString()}
+                </span>
                 <span
                     class="text-[10px] font-mono uppercase tracking-widest text-[color-mix(in_srgb,var(--text-color)_30%,transparent)]"
-                    >Coins</span
                 >
+                    Coins
+                </span>
             </div>
         {/if}
 
@@ -163,12 +168,14 @@
             <span class="text-lg leading-none">🔥</span>
             <span
                 class="max-w-full truncate text-base font-black text-orange-400 font-mono"
-                >{hero.streak_count}</span
             >
+                {hero.streak_count}
+            </span>
             <span
                 class="text-[10px] font-mono uppercase tracking-widest text-[color-mix(in_srgb,var(--text-color)_30%,transparent)]"
-                >Day Streak</span
             >
+                Day Streak
+            </span>
         </div>
     </div>
 </div>

@@ -40,9 +40,9 @@
                 class="flex items-center justify-between gap-4 p-4 rounded-xl bg-[color-mix(in_srgb,var(--text-color)_4%,transparent)] border border-[color-mix(in_srgb,var(--text-color)_8%,transparent)]"
             >
                 <div class="flex items-center gap-3 min-w-0">
-                    <span class="text-xl leading-none shrink-0"
-                        >{setting.icon}</span
-                    >
+                    <span class="text-xl leading-none shrink-0">
+                        {setting.icon}
+                    </span>
                     <div class="min-w-0">
                         <p
                             class="text-sm sm:text-base font-semibold text-[var(--text-color)]"

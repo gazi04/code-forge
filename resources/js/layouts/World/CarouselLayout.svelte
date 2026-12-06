@@ -91,8 +91,9 @@
                         >
                             <span
                                 class="text-xs font-mono uppercase tracking-widest font-bold"
-                                >Enter Simulation Module →</span
                             >
+                                Enter Simulation Module →
+                            </span>
                         </div>
                     </div>
                 </Link>

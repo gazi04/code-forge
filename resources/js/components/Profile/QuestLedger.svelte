@@ -88,8 +88,9 @@
                             <span class="text-xs">✨</span>
                             <span
                                 class="text-xs font-black font-mono text-[var(--primary-color)]"
-                                >+{entry.xp}</span
                             >
+                                +{entry.xp}
+                            </span>
                         </div>
                         <div
                             class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-yellow-400/10 border border-yellow-400/20"
@@ -97,8 +98,9 @@
                             <span class="text-xs">💰</span>
                             <span
                                 class="text-xs font-black font-mono text-yellow-400"
-                                >+{entry.coins}</span
                             >
+                                +{entry.coins}
+                            </span>
                         </div>
                     </div>
                 </div>

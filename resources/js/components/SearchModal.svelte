@@ -87,8 +87,9 @@
         >
             <span
                 class="text-2xl shrink-0 text-[color-mix(in_srgb,var(--text-color)_35%,transparent)]"
-                >🔍</span
             >
+                🔍
+            </span>
             <input
                 bind:this={inputEl}
                 bind:value={query}
@@ -100,13 +101,15 @@
             {#if http.processing}
                 <span
                     class="text-xs font-mono uppercase tracking-widest text-[color-mix(in_srgb,var(--primary-color)_60%,transparent)] animate-pulse shrink-0"
-                    >Searching…</span
                 >
+                    Searching…
+                </span>
             {/if}
             <kbd
                 class="shrink-0 hidden sm:inline text-xs px-2 py-1 rounded-lg border font-mono font-bold text-[color-mix(in_srgb,var(--text-color)_30%,transparent)] border-[color-mix(in_srgb,var(--text-color)_12%,transparent)] bg-[color-mix(in_srgb,var(--text-color)_4%,transparent)]"
-                >Esc</kbd
             >
+                Esc
+            </kbd>
         </div>
 
         <!-- Results -->
@@ -163,8 +166,9 @@
                             </div>
                             <span
                                 class="shrink-0 text-2xl text-[color-mix(in_srgb,var(--text-color)_20%,transparent)]"
-                                >→</span
                             >
+                                →
+                            </span>
                         </button>
                     {/each}
                 {/if}
@@ -190,12 +194,11 @@
                                 ? 'opacity-60'
                                 : ''}"
                         >
-                            <span class="shrink-0 text-2xl leading-none"
-                                >{course.locked
+                            <span class="shrink-0 text-2xl leading-none">
+                                {course.locked
                                     ? '🔒'
-                                    : (TIER_ICONS[course.age_tier] ??
-                                      '🎓')}</span
-                            >
+                                    : (TIER_ICONS[course.age_tier] ?? '🎓')}
+                            </span>
                             <div class="flex-1 min-w-0">
                                 <p
                                     class="text-lg font-black text-[var(--text-color)] truncate"
@@ -216,8 +219,9 @@
                             </div>
                             <span
                                 class="shrink-0 text-2xl text-[color-mix(in_srgb,var(--text-color)_20%,transparent)]"
-                                >→</span
                             >
+                                →
+                            </span>
                         </button>
                     {/each}
                 {/if}
@@ -244,13 +248,13 @@
                                 ? 'opacity-60'
                                 : ''}"
                         >
-                            <span class="shrink-0 text-2xl leading-none"
-                                >{lesson.locked
+                            <span class="shrink-0 text-2xl leading-none">
+                                {lesson.locked
                                     ? '🔒'
                                     : lesson.is_boss
                                       ? '👑'
-                                      : '⚡'}</span
-                            >
+                                      : '⚡'}
+                            </span>
                             <div class="flex-1 min-w-0">
                                 <p
                                     class="text-lg font-black text-[var(--text-color)] truncate"
@@ -270,8 +274,9 @@
                             </div>
                             <span
                                 class="shrink-0 text-2xl text-[color-mix(in_srgb,var(--text-color)_20%,transparent)]"
-                                >→</span
                             >
+                                →
+                            </span>
                         </button>
                     {/each}
                 {/if}

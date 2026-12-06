@@ -78,8 +78,9 @@
                 href="/logout"
                 onclick={logout}
                 class="text-indigo-400/80 hover:text-indigo-300 font-bold transition-colors"
-                >Log out</a
             >
+                Log out
+            </a>
         </p>
     </div>
 </div>

@@ -256,8 +256,9 @@
             <a
                 href="/login"
                 class="text-indigo-400/80 hover:text-indigo-300 font-bold transition-colors"
-                >Sign in</a
             >
+                Sign in
+            </a>
         </p>
     </div>
 </div>

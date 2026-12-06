@@ -117,8 +117,9 @@
             <a
                 href="/register"
                 class="text-indigo-400/80 hover:text-indigo-300 font-bold transition-colors"
-                >Create an account</a
             >
+                Create an account
+            </a>
         </p>
     </div>
 </div>

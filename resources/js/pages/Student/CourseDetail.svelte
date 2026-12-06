@@ -88,13 +88,15 @@
                                 {#if isCompleted(lesson.slug)}
                                     <span
                                         class="font-bold text-lg text-emerald-400 group-hover:text-white transition-colors"
-                                        >✓</span
                                     >
+                                        ✓
+                                    </span>
                                 {:else}
                                     <span
                                         class="font-bold text-lg text-[var(--primary-color)] group-hover:text-[var(--bg-color)] transition-colors"
-                                        >{i + 1}</span
                                     >
+                                        {i + 1}
+                                    </span>
                                 {/if}
                             </div>
 
@@ -156,13 +158,15 @@
                                 {#if isCompleted(lesson.slug)}
                                     <span
                                         class="font-bold text-lg text-emerald-400 group-hover:text-white transition-colors"
-                                        >✓</span
                                     >
+                                        ✓
+                                    </span>
                                 {:else}
                                     <span
                                         class="font-bold text-lg text-[var(--primary-color)] group-hover:text-[var(--bg-color)] transition-colors"
-                                        >{i + 1}</span
                                     >
+                                        {i + 1}
+                                    </span>
                                 {/if}
                             </div>
 

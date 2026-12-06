@@ -35,8 +35,9 @@
                 >
                     <span
                         class="text-xs font-mono uppercase tracking-wider text-[var(--primary-color)]"
-                        >Initialize →</span
                     >
+                        Initialize →
+                    </span>
                 </div>
             </Link>
         {:else}

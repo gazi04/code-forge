@@ -67,20 +67,23 @@
                 {#if equipped}
                     <span
                         class="text-[10px] font-black uppercase tracking-widest text-[var(--primary-color)]"
-                        >· Equipped</span
                     >
+                        · Equipped
+                    </span>
                 {/if}
                 {#if mode === 'inventory' && item.purchase_type === 'consumable'}
                     <span
                         class="text-[10px] font-mono text-[color-mix(in_srgb,var(--text-color)_40%,transparent)]"
-                        >×{quantity}</span
                     >
+                        ×{quantity}
+                    </span>
                 {/if}
                 {#if mode === 'shop'}
                     <span
                         class="text-[10px] font-mono font-bold text-yellow-400 ml-auto"
-                        >💰 {item.price_coins.toLocaleString()}</span
                     >
+                        💰 {item.price_coins.toLocaleString()}
+                    </span>
                 {/if}
             </div>
         </div>

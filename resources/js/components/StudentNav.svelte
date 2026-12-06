@@ -56,12 +56,14 @@
                 <span class="text-sm leading-none">🔍</span>
                 <span
                     class="hidden md:inline font-mono text-[10px] uppercase tracking-widest flex-1 text-left"
-                    >Search</span
                 >
+                    Search
+                </span>
                 <kbd
                     class="hidden lg:inline text-[9px] px-1.5 py-0.5 rounded border border-[color-mix(in_srgb,var(--text-color)_12%,transparent)] bg-[color-mix(in_srgb,var(--text-color)_4%,transparent)] font-mono shrink-0"
-                    >⌘K</kbd
                 >
+                    ⌘K
+                </kbd>
             </button>
 
             <!-- Right side -->
@@ -72,28 +74,31 @@
                 >
                     <span
                         class="text-[var(--accent-color)] font-black transition-colors duration-500"
-                        >Lv. {user.level}</span
                     >
+                        Lv. {user.level}
+                    </span>
                     <span
                         class="text-[color-mix(in_srgb,var(--text-color)_15%,transparent)]"
-                        >·</span
                     >
-                    <span class="text-yellow-400 font-bold"
-                        >💰 {user.coins.toLocaleString()}</span
-                    >
+                        ·
+                    </span>
+                    <span class="text-yellow-400 font-bold">
+                        💰 {user.coins.toLocaleString()}
+                    </span>
                     {#if user.streak_count > 0}
                         <span
                             class="text-[color-mix(in_srgb,var(--text-color)_15%,transparent)]"
-                            >·</span
                         >
+                            ·
+                        </span>
                         {#if user.streak_at_risk}
-                            <span class="text-red-400 font-bold animate-pulse"
-                                >⚠️ {user.streak_count} 🔥</span
-                            >
+                            <span class="text-red-400 font-bold animate-pulse">
+                                ⚠️ {user.streak_count} 🔥
+                            </span>
                         {:else}
-                            <span class="text-orange-400 font-bold"
-                                >🔥 {user.streak_count}</span
-                            >
+                            <span class="text-orange-400 font-bold">
+                                🔥 {user.streak_count}
+                            </span>
                         {/if}
                     {/if}
                 </div>
@@ -157,14 +162,17 @@
                     <div class="hidden md:flex flex-col leading-tight min-w-0">
                         <span
                             class="text-xs font-bold text-[var(--text-color)] truncate max-w-[100px]"
-                            >{user.name}</span
                         >
+                            {user.name}
+                        </span>
                         {#if user.equipped?.title}
                             <span
                                 class="text-[10px] font-mono truncate max-w-[100px]"
                                 style="color: {user.equipped.title.color ??
-                                    'inherit'}">{user.equipped.title.name}</span
+                                    'inherit'}"
                             >
+                                {user.equipped.title.name}
+                            </span>
                         {/if}
                     </div>
                 </Link>
@@ -185,8 +193,9 @@
                 <span class="opacity-40">System</span>
                 <span
                     class="text-[var(--accent-color)] transition-colors duration-500"
-                    >Online</span
                 >
+                    Online
+                </span>
             </div>
         {/if}
     </div>

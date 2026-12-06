@@ -33,8 +33,9 @@
             <span class="text-xl leading-none">🌍</span>
             <span
                 class="text-[10px] font-black uppercase tracking-wide whitespace-nowrap"
-                >Worlds</span
             >
+                Worlds
+            </span>
         </Link>
 
         <button
@@ -45,8 +46,9 @@
             <span class="text-xl leading-none">🔍</span>
             <span
                 class="text-[10px] font-black uppercase tracking-wide whitespace-nowrap"
-                >Search</span
             >
+                Search
+            </span>
         </button>
 
         <Link
@@ -56,8 +58,9 @@
             <span class="text-xl leading-none">🏆</span>
             <span
                 class="text-[10px] font-black uppercase tracking-wide whitespace-nowrap"
-                >Ranks</span
             >
+                Ranks
+            </span>
         </Link>
 
         <Link
@@ -67,8 +70,9 @@
             <span class="text-xl leading-none">🛍️</span>
             <span
                 class="text-[10px] font-black uppercase tracking-wide whitespace-nowrap"
-                >Store</span
             >
+                Store
+            </span>
         </Link>
 
         <Link
@@ -96,8 +100,9 @@
             </div>
             <span
                 class="text-[10px] font-black uppercase tracking-wide whitespace-nowrap"
-                >Profile</span
             >
+                Profile
+            </span>
         </Link>
     </div>
 </nav>

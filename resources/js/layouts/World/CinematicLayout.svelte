@@ -27,8 +27,9 @@
                 >
                     <span
                         class="text-4xl sm:text-6xl md:text-8xl font-black text-[var(--text-color)] opacity-5 mb-4 group-hover:scale-110 transition-transform duration-700"
-                        >{String(i + 1).padStart(2, '0')}</span
                     >
+                        {String(i + 1).padStart(2, '0')}
+                    </span>
                     <h3
                         class="text-3xl sm:text-4xl md:text-5xl font-black text-[var(--text-color)] mb-6 drop-shadow-lg group-hover:text-[var(--primary-color)] transition-colors duration-500"
                     >

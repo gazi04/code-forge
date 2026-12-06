@@ -89,9 +89,9 @@
                             <span
                                 class="group-hover:text-[var(--hover-color)] transition-all duration-300 transform group-hover:translate-x-2 flex items-center gap-2"
                             >
-                                Enter Matrix <span class="text-lg leading-none"
-                                    >→</span
-                                >
+                                Enter Matrix <span class="text-lg leading-none">
+                                    →
+                                </span>
                             </span>
                         </div>
                     </div>
