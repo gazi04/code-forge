@@ -281,6 +281,15 @@ Each World has a `ThemePack` with a `config` JSON (`palette`, `ui`, `background`
 
 The global `.bg-surface` CSS class (defined in `StudentLayout.svelte`) applies the theme's card style (border-radius, shadow, border, backdrop) in one shot.
 
+### Student Feedback, Sound & Motion
+
+Shared helpers in `resources/js/lib/` — reuse them instead of adding per-component logic:
+- `sound.ts` — `playSound(name)`: synthesized Web Audio SFX; respects the student's Sound Effects setting.
+- `feedback.ts` — `blockFeedback(index, kind)` (shake / pop / mini-confetti + sound for a block result) and `nudgeBlock(index)`. Blocks are found via `data-block-index` on the LessonView wrapper.
+- `motion.ts` — `prefersReducedMotion()`: true when the student's Accessibility Mode is on **or** the OS asks for reduced motion. Check it before any JS-driven animation or confetti. Accessibility Mode also adds `html.accessibility-mode` (CSS kills animations; StudentLayout hides the world background image and makes glassy cards solid).
+
+Blocks may carry an optional author `hint`, shown by `HintBox.svelte` after 2 failed tries.
+
 ### Leaderboard
 
 Redis sorted sets (`leaderboard:all_time`, `leaderboard:weekly`) use `$user->name` as the member key. `LeaderboardController` fetches top 50, enriches with DB `level`, and returns the player's own rank via `zrevrank`. Weekly reset runs every Monday midnight via `app:reset-weekly-leaderboard` scheduled command.
