@@ -294,7 +294,7 @@ Blocks may carry an optional author `hint`, shown by `HintBox.svelte` after 2 fa
 
 ### Leaderboard
 
-Redis sorted sets (`leaderboard:all_time`, `leaderboard:weekly`) use `$user->name` as the member key. `LeaderboardController` fetches top 50, enriches with DB `level`, and returns the player's own rank via `zrevrank`. Weekly reset runs every Monday midnight via `app:reset-weekly-leaderboard` scheduled command.
+Redis sorted sets (`leaderboard:all_time`, `leaderboard:weekly`) use `$user->id` as the member key. `LeaderboardService` fetches top 50, enriches with DB `level`, and returns the player's own rank via `zrevrank`. Weekly reset runs every Monday midnight via `app:reset-weekly-leaderboard` scheduled command.
 
 ### User Roles
 
