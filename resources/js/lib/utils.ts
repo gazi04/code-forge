@@ -27,7 +27,13 @@ interface ClaimCallbacks {
     ) => void;
     /** Server rejected the submitted answer. `feedback` explains the chosen wrong answer(s). */
     onIncorrect?: (feedback: string[]) => void;
+    /** No verdict arrived (offline, server error, cancelled): let the student retry. */
+    onFailed?: () => void;
 }
+
+/** Shown when an answer could not be checked, so it never reads as "wrong". */
+export const CLAIM_FAILED_MESSAGE =
+    "We couldn't check your answer. Check your internet and try again.";
 
 /**
  * Submit a block answer for server-side validation. The server is the only
@@ -40,6 +46,8 @@ export function claimMicroReward(
     answer: unknown,
     callbacks: ClaimCallbacks = {},
 ) {
+    let hasVerdict = false;
+
     router.post(
         `/lessons/${lessonSlug}/blocks/${blockIndex}/claim`,
         { answer: answer as FormDataConvertible },
@@ -51,6 +59,8 @@ export function claimMicroReward(
                 if (!res) {
                     return;
                 }
+
+                hasVerdict = true;
 
                 const feedback: string[] = Array.isArray(res.feedback)
                     ? res.feedback
@@ -83,6 +93,12 @@ export function claimMicroReward(
                 }
 
                 callbacks.onCorrect?.(rewards, feedback);
+            },
+            // Runs after every outcome, including network errors and cancels.
+            onFinish: () => {
+                if (!hasVerdict) {
+                    callbacks.onFailed?.();
+                }
             },
         },
     );

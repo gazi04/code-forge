@@ -4,7 +4,7 @@
     import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { blockFeedback } from '@/lib/feedback';
-    import { claimMicroReward } from '@/lib/utils';
+    import { CLAIM_FAILED_MESSAGE, claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
@@ -102,6 +102,12 @@
                 claimMicroReward(lessonSlug, index, null, {
                     onCorrect: (rewards) => {
                         claimedRewards = rewards;
+                    },
+                    onFailed: () => {
+                        testResults.forEach((test) => {
+                            test.passed = null;
+                        });
+                        terminalOutput = `> ${CLAIM_FAILED_MESSAGE}`;
                     },
                 });
             } else {

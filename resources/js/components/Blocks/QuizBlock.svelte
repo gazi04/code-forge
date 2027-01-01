@@ -4,7 +4,7 @@
     import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { playSound } from '@/lib/sound';
-    import { claimMicroReward } from '@/lib/utils';
+    import { CLAIM_FAILED_MESSAGE, claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
@@ -80,6 +80,12 @@
                 feedbackMessages = [
                     { text: 'Not quite! Try again.', type: 'error' },
                     ...toInfoMessages(feedback),
+                ];
+            },
+            onFailed: () => {
+                isVerifying = false;
+                feedbackMessages = [
+                    { text: CLAIM_FAILED_MESSAGE, type: 'error' },
                 ];
             },
         });

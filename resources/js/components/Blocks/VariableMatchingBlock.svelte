@@ -4,7 +4,7 @@
     import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { playSound } from '@/lib/sound';
-    import { claimMicroReward } from '@/lib/utils';
+    import { CLAIM_FAILED_MESSAGE, claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
@@ -148,6 +148,11 @@
                 selectedLeftId = null;
                 networkFeedback =
                     "Not quite! Some pairs don't match. Try again.";
+                feedbackStatus = 'error';
+            },
+            onFailed: () => {
+                isVerifying = false;
+                networkFeedback = CLAIM_FAILED_MESSAGE;
                 feedbackStatus = 'error';
             },
         });

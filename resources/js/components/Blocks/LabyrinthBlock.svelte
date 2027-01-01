@@ -5,7 +5,7 @@
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { blockFeedback } from '@/lib/feedback';
     import { playSound } from '@/lib/sound';
-    import { claimMicroReward } from '@/lib/utils';
+    import { CLAIM_FAILED_MESSAGE, claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
@@ -175,6 +175,12 @@
                 claimMicroReward(lessonSlug, index, null, {
                     onCorrect: (rewards) => {
                         claimedRewards = rewards;
+                    },
+                    onFailed: () => {
+                        levelCleared = false;
+                        activeCommandIndex = -1;
+                        statusMessage = CLAIM_FAILED_MESSAGE;
+                        statusType = 'error';
                     },
                 });
 

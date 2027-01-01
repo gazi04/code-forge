@@ -4,7 +4,7 @@
     import HintBox from '@/components/Blocks/HintBox.svelte';
     import RewardBadge from '@/components/Blocks/RewardBadge.svelte';
     import { playSound } from '@/lib/sound';
-    import { claimMicroReward } from '@/lib/utils';
+    import { CLAIM_FAILED_MESSAGE, claimMicroReward } from '@/lib/utils';
 
     let { data, index, lessonSlug, isAlreadyCleared = false } = $props();
     let claimedRewards = $state(null);
@@ -85,6 +85,11 @@
                 failedAttempts++;
                 gameFeedback =
                     'Not quite! Some items are in the wrong spot. Keep swapping!';
+                feedbackStatus = 'info';
+            },
+            onFailed: () => {
+                isVerifying = false;
+                gameFeedback = CLAIM_FAILED_MESSAGE;
                 feedbackStatus = 'info';
             },
         });
