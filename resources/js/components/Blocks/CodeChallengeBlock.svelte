@@ -59,6 +59,7 @@
 
             for (let i = 0; i < testResults.length; i++) {
                 const test = testResults[i];
+                const label = test.is_hidden ? 'Secret test' : test.name;
 
                 try {
                     pyodideInstance.runPython(`
@@ -81,15 +82,18 @@
                     testResults[i].passed = passed;
 
                     if (passed) {
-                        terminalOutput += `✅ [${test.name}]: Passed! (You printed: "${actualOutput}")\n`;
+                        terminalOutput += `✅ [${label}]: Passed! (You printed: "${actualOutput}")\n`;
                     } else {
                         allTestsPassed = false;
-                        terminalOutput += `❌ [${test.name}]: Failed.\n   Expected: "${expected}"\n   Got: "${actualOutput}"\n`;
+                        // A secret test must not print the answer it checks for.
+                        terminalOutput += test.is_hidden
+                            ? `❌ [${label}]: Failed. Does your code work for other values too?\n`
+                            : `❌ [${label}]: Failed.\n   Expected: "${expected}"\n   Got: "${actualOutput}"\n`;
                     }
                 } catch (err) {
                     allTestsPassed = false;
                     testResults[i].passed = false;
-                    terminalOutput += `💥 [${test.name}] Your code hit an error: ${err.message}\n`;
+                    terminalOutput += `💥 [${label}] Your code hit an error: ${err.message}\n`;
                 }
             }
 

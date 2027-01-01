@@ -52,7 +52,7 @@ Blocks live in `lessons.blocks` as a JSON array of `{ type, data }` objects. Sev
 | `bughunt_challenge` | Find and fix buggy lines |
 | `variable_matching_challenge` | Match pairs |
 
-Block completion is tracked per-user-per-index in `block_submissions`; whole-lesson completion in `lesson_submissions`. Answer keys are stripped from the client payload by `BlockSanitizer` and verified server-side by `BlockValidator` before any reward is granted.
+Block completion is tracked per-user-per-index in `block_submissions`; whole-lesson completion in `lesson_submissions`. Answer keys are stripped from the client payload by `BlockSanitizer` and verified server-side by `BlockValidator` before any reward is granted. Exceptions: `code_challenge` and `labyrinth_challenge` run in the browser and are not verified server-side, so a code challenge's hidden tests are sent to the client and only hidden in the UI.
 
 ### Two surfaces
 

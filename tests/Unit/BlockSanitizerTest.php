@@ -69,7 +69,7 @@ it('splits matching pairs into separate shuffled columns and drops pairs', funct
         ->and(collect($data['right_items'])->sort()->values()->all())->toBe(['R1', 'R2']);
 });
 
-it('strips solution_code and hidden test outputs from code challenges', function () {
+it('strips solution_code but keeps hidden tests runnable in the browser', function () {
     $blocks = [[
         'type' => 'code_challenge',
         'data' => [
@@ -85,8 +85,7 @@ it('strips solution_code and hidden test outputs from code challenges', function
 
     expect($data)->not->toHaveKey('solution_code')
         ->and($data['test_cases'][0]['expected_output'])->toBe('1')
-        ->and($data['test_cases'][1])->not->toHaveKey('expected_output')
-        ->and($data['test_cases'][1])->not->toHaveKey('setup_code');
+        ->and($data['test_cases'][1])->toBe($blocks[0]['data']['test_cases'][1]);
 });
 
 it('keeps the author hint on every interactive block type', function (string $type) {

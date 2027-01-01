@@ -114,7 +114,7 @@ In-browser code execution against test cases. Python via Pyodide; JS via native 
 - Always provide `initial_code` with scaffolding — never blank editor for Novice/Apprentice.
 - `setup_code` runs after the student's code. Use it to call their function and capture output.
 - Keep `expected_output` exact — trailing newlines matter.
-- Mark 1–2 tests `is_hidden: true` for Adept tier to teach defensive coding.
+- Mark 1–2 tests `is_hidden: true` for Adept tier to teach defensive coding. Hidden means hidden in the UI only: the test still runs in the student's browser, so never put anything secret in it.
 - Prefer `print()` output over return values — output comparison is simpler to validate.
 
 ---

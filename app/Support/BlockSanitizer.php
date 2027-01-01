@@ -124,22 +124,15 @@ class BlockSanitizer
     }
 
     /**
+     * Hidden test cases are shipped intact: student code runs in the browser, so
+     * it cannot be checked without them. `is_hidden` only hides them in the UI.
+     *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
     private function sanitizeCode(array $data): array
     {
         unset($data['solution_code']);
-
-        if (isset($data['test_cases']) && is_array($data['test_cases'])) {
-            $data['test_cases'] = array_map(static function (array $testCase): array {
-                if (($testCase['is_hidden'] ?? false) === true) {
-                    unset($testCase['expected_output'], $testCase['setup_code']);
-                }
-
-                return $testCase;
-            }, $data['test_cases']);
-        }
 
         return $data;
     }
