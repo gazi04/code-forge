@@ -195,7 +195,7 @@
                 </p>
             </div>
         {:else}
-            {#each blocks as block, index (index)}
+            {#each blocks as block, index (block.data.block_id)}
                 <div
                     bind:this={blockRefs[index]}
                     data-block-index={index}

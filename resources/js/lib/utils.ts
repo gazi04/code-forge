@@ -36,20 +36,22 @@ export const CLAIM_FAILED_MESSAGE =
     "We couldn't check your answer. Check your internet and try again.";
 
 /**
- * Submit a block answer for server-side validation. The server is the only
+ * Submit a block answer for server-side validation. `blockId` is the block's
+ * permanent identity; `blockIndex` only says where to animate on this page. The server is the only
  * authority on correctness — answer keys are stripped from the page props —
  * so the component must react to the callbacks rather than self-checking.
  */
 export function claimMicroReward(
     lessonSlug: string,
     blockIndex: number,
+    blockId: string,
     answer: unknown,
     callbacks: ClaimCallbacks = {},
 ) {
     let hasVerdict = false;
 
     router.post(
-        `/lessons/${lessonSlug}/blocks/${blockIndex}/claim`,
+        `/lessons/${lessonSlug}/blocks/${blockId}/claim`,
         { answer: answer as FormDataConvertible },
         {
             preserveScroll: true,

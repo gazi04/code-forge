@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Lessons\Schemas;
 
-use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -25,10 +24,7 @@ class LessonForm
                             ->live(onBlur: true)
                             ->afterStateUpdated(fn (Set $set, ?string $state): mixed => $set('slug', Str::slug($state))),
 
-                        Builder::make('blocks')->blocks(LessonBlocks::all())
-                            ->collapsed(true)
-                            ->cloneable()
-                            ->columnSpanFull(),
+                        LessonBlocks::builder(),
                     ]),
                 Section::make('Quest Rewards & Logic')
                     ->schema([

@@ -3,8 +3,11 @@
 namespace App\Filament\Resources\Lessons\Schemas;
 
 use App\Filament\Forms\Components\DungeonGridBuilder;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\CodeEditor;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -12,6 +15,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Grid;
+use Illuminate\Support\Str;
 
 class LessonBlocks
 {
@@ -20,6 +24,8 @@ class LessonBlocks
         return Block::make('text_content')
             ->icon('heroicon-o-book-open')
             ->schema([
+                static::blockIdField(),
+
                 MarkdownEditor::make('content')
                     ->label('Story/Instruction')
                     ->required(),
@@ -32,6 +38,8 @@ class LessonBlocks
             ->label('Interactive Code Challenge')
             ->icon('heroicon-o-code-bracket')
             ->schema([
+                static::blockIdField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('game_title')
                         ->label('Challenge Title')
@@ -114,6 +122,8 @@ class LessonBlocks
             ->label('Knowledge Encounter (Quiz)')
             ->icon('heroicon-o-question-mark-circle')
             ->schema([
+                static::blockIdField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('game_title')
                         ->label('Quiz Title')
@@ -195,6 +205,8 @@ class LessonBlocks
             ->label('Labyrinth of Logic (Grid Challenge)')
             ->icon('heroicon-o-map')
             ->schema([
+                static::blockIdField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('game_title')
                         ->label('Labyrinth Title')
@@ -247,6 +259,8 @@ class LessonBlocks
             ->label('Universal Sequence Challenge')
             ->icon('heroicon-o-bars-arrow-down')
             ->schema([
+                static::blockIdField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('game_title')
                         ->label('Game Title / Context')
@@ -307,6 +321,8 @@ class LessonBlocks
             ->label('Bug Hunt (Code Debugger)')
             ->icon('heroicon-o-bug-ant')
             ->schema([
+                static::blockIdField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('game_title')
                         ->label('Game Title / Context')
@@ -400,6 +416,8 @@ class LessonBlocks
             ->label('Variable Matching (Pair Connector)')
             ->icon('heroicon-o-link')
             ->schema([
+                static::blockIdField(),
+
                 Grid::make(2)->schema([
                     TextInput::make('game_title')
                         ->label('Game Title / Context')
@@ -462,6 +480,19 @@ class LessonBlocks
             ]);
     }
 
+    /**
+     * The lesson content editor, shared by every form that edits blocks.
+     */
+    public static function builder(): Builder
+    {
+        return Builder::make('blocks')
+            ->blocks(static::all())
+            ->collapsed(true)
+            ->cloneable()
+            ->cloneAction(fn (Action $action): Action => $action->after(static::giveCloneItsOwnId(...)))
+            ->columnSpanFull();
+    }
+
     public static function all(): array
     {
         return [
@@ -473,6 +504,36 @@ class LessonBlocks
             static::bugHunting(),
             static::variableMatching(),
         ];
+    }
+
+    /**
+     * Permanent identity of the block; student progress is stored against it.
+     * Set when the block is added so that saving twice keeps the same ID.
+     */
+    private static function blockIdField(): Hidden
+    {
+        return Hidden::make('block_id')
+            ->default(fn (): string => (string) Str::uuid());
+    }
+
+    /**
+     * Cloning copies the whole block, ID included. The copy is a new challenge, so
+     * it gets a new ID while the original keeps its student progress.
+     *
+     * @param  array{item: string}  $arguments
+     */
+    private static function giveCloneItsOwnId(array $arguments, Builder $component): void
+    {
+        $items = $component->getRawState() ?? [];
+        $originalId = $items[$arguments['item']]['data']['block_id'] ?? null;
+
+        foreach ($items as $key => $item) {
+            if ($key !== $arguments['item'] && ($item['data']['block_id'] ?? null) === $originalId) {
+                $items[$key]['data']['block_id'] = (string) Str::uuid();
+            }
+        }
+
+        $component->rawState($items);
     }
 
     /**

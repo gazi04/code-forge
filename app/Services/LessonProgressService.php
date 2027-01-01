@@ -31,10 +31,13 @@ class LessonProgressService
     {
         $course = $lesson->course;
 
-        $clearedBlockIndices = BlockSubmission::query()->where('user_id', $user->id)
+        $clearedBlockIds = BlockSubmission::query()->where('user_id', $user->id)
             ->where('lesson_id', $lesson->id)
-            ->pluck('block_index')
-            ->toArray();
+            ->pluck('block_id')
+            ->all();
+
+        // Progress is stored per block ID; the page works with current positions.
+        $clearedBlockIndices = array_keys(array_intersect($lesson->blockIds(), $clearedBlockIds));
 
         $previousLesson = Lesson::query()->where('course_id', $course->id)
             ->where('sort_order', '<', $lesson->sort_order)
@@ -66,16 +69,16 @@ class LessonProgressService
      */
     public function submitLesson(User $user, Lesson $lesson): LessonResult
     {
-        $requiredBlockIndices = collect($lesson->blocks ?? [])
+        $requiredBlockIds = collect($lesson->blocks ?? [])
             ->filter(fn (array $block): bool => ($block['data']['is_required'] ?? false) === true)
-            ->keys();
+            ->pluck('data.block_id');
 
-        if ($requiredBlockIndices->isNotEmpty()) {
-            $clearedBlockIndices = BlockSubmission::query()->where('user_id', $user->id)
+        if ($requiredBlockIds->isNotEmpty()) {
+            $clearedBlockIds = BlockSubmission::query()->where('user_id', $user->id)
                 ->where('lesson_id', $lesson->id)
-                ->pluck('block_index');
+                ->pluck('block_id');
 
-            if ($requiredBlockIndices->diff($clearedBlockIndices)->isNotEmpty()) {
+            if ($requiredBlockIds->diff($clearedBlockIds)->isNotEmpty()) {
                 return new LessonResult('requirements_not_met');
             }
         }
@@ -163,18 +166,20 @@ class LessonProgressService
      * Validate and award a single block claim. Returns a typed status and
      * dispatches ProgressRegistered on a genuine first claim.
      */
-    public function claimBlock(User $user, Lesson $lesson, int $blockIndex, mixed $answer): BlockResult
+    public function claimBlock(User $user, Lesson $lesson, string $blockId, mixed $answer): BlockResult
     {
-        $blocks = $lesson->blocks ?? [];
+        $blockIndex = array_search($blockId, $lesson->blockIds(), true);
 
-        if ($blockIndex < 0 || $blockIndex >= count($blocks)) {
-            return new BlockResult('out_of_bounds');
+        if ($blockId === '' || $blockIndex === false) {
+            return new BlockResult('block_not_found');
         }
+
+        $block = array_values($lesson->blocks)[$blockIndex];
 
         // 1. Anti-Cheat: Did they already get the reward for this specific quiz/challenge?
         $alreadySubmitted = BlockSubmission::query()->where('user_id', $user->id)
             ->where('lesson_id', $lesson->id)
-            ->where('block_index', $blockIndex)
+            ->where('block_id', $blockId)
             ->exists();
 
         if ($alreadySubmitted) {
@@ -188,21 +193,21 @@ class LessonProgressService
         // 2. Anti-Cheat: Verify the submitted answer server-side before awarding.
         // Answer keys are stripped from the client payload, so correctness can only
         // be confirmed here against the authoritative block data.
-        if (! $this->blockValidator->isCorrect($blocks[$blockIndex], $answer)) {
+        if (! $this->blockValidator->isCorrect($block, $answer)) {
             return new BlockResult('incorrect', [
                 'status' => 'incorrect',
                 'leveled_up' => false,
-                'feedback' => $this->blockValidator->feedbackFor($blocks[$blockIndex], $answer, isCorrect: false),
+                'feedback' => $this->blockValidator->feedbackFor($block, $answer, isCorrect: false),
             ]);
         }
 
         // 3. Dynamic Rewards: Extract how much this specific block is worth.
-        $reward = $this->resolveBlockReward($blocks[$blockIndex]);
+        $reward = $this->resolveBlockReward($block);
 
-        // 4. Atomic anti-double-reward gate: the unique (user_id, lesson_id, block_index)
+        // 4. Atomic anti-double-reward gate: the unique (user_id, lesson_id, block_id)
         // index is the source of truth. `createOrFirst` returns the existing row on a
         // concurrent insert, so only the genuine first claim awards XP/coins.
-        $submission = BlockSubmission::query()->createOrFirst(['user_id' => $user->id, 'lesson_id' => $lesson->id, 'block_index' => $blockIndex], ['block_title' => $reward['title'], 'xp_rewarded' => 0, 'coins_rewarded' => 0]);
+        $submission = BlockSubmission::query()->createOrFirst(['user_id' => $user->id, 'lesson_id' => $lesson->id, 'block_id' => $blockId], ['block_index' => $blockIndex, 'block_title' => $reward['title'], 'xp_rewarded' => 0, 'coins_rewarded' => 0]);
 
         if (! $submission->wasRecentlyCreated) {
             return new BlockResult('already_completed', [
@@ -231,7 +236,7 @@ class LessonProgressService
 
         return new BlockResult('success', [
             ...$result,
-            'feedback' => $this->blockValidator->feedbackFor($blocks[$blockIndex], $answer, isCorrect: true),
+            'feedback' => $this->blockValidator->feedbackFor($block, $answer, isCorrect: true),
         ]);
     }
 

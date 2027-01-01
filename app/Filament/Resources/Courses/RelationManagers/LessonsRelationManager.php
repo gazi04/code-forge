@@ -11,7 +11,6 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\DissociateAction;
 use Filament\Actions\DissociateBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -42,10 +41,7 @@ class LessonsRelationManager extends RelationManager
                         ->required()
                         ->unique('lessons', 'slug', ignoreRecord: true),
 
-                    Builder::make('blocks')->blocks(LessonBlocks::all())
-                        ->collapsed(true)
-                        ->cloneable()
-                        ->columnSpanFull(),
+                    LessonBlocks::builder(),
                 ]),
 
             Section::make('Rewards & Meta')

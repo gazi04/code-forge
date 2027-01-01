@@ -84,6 +84,7 @@ it('computes lesson starts and completions in the funnel query', function () {
         BlockSubmission::create([
             'user_id' => $user->id,
             'lesson_id' => $lesson->id,
+            'block_id' => 'intro-block',
             'block_index' => 0,
             'block_title' => 'Intro',
             'xp_rewarded' => 5,
@@ -121,6 +122,7 @@ it('charts average xp per active student per day', function () {
     BlockSubmission::create([
         'user_id' => $alice->id,
         'lesson_id' => $lesson->id,
+        'block_id' => 'intro-block',
         'block_index' => 0,
         'block_title' => 'Intro',
         'xp_rewarded' => 20,
@@ -129,6 +131,7 @@ it('charts average xp per active student per day', function () {
     BlockSubmission::create([
         'user_id' => $bob->id,
         'lesson_id' => $lesson->id,
+        'block_id' => 'intro-block',
         'block_index' => 0,
         'block_title' => 'Intro',
         'xp_rewarded' => 40,

@@ -99,7 +99,7 @@
 
             if (allTestsPassed && testResults.length > 0) {
                 terminalOutput += '\n✨ QUEST COMPLETE! All tests passed. ✨';
-                claimMicroReward(lessonSlug, index, null, {
+                claimMicroReward(lessonSlug, index, data.block_id, null, {
                     onCorrect: (rewards) => {
                         claimedRewards = rewards;
                     },

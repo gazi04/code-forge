@@ -48,6 +48,7 @@ it('counts completed block types from the lesson JSON without driver-specific SQ
     BlockSubmission::create([
         'user_id' => $user->id,
         'lesson_id' => $lesson->id,
+        'block_id' => $lesson->blocks[0]['data']['block_id'],
         'block_index' => 0,
         'xp_rewarded' => 10,
         'coins_rewarded' => 5,
@@ -121,6 +122,7 @@ it('does not evaluate block-type metrics on a lesson-source event', function () 
     BlockSubmission::create([
         'user_id' => $user->id,
         'lesson_id' => $lesson->id,
+        'block_id' => $lesson->blocks[0]['data']['block_id'],
         'block_index' => 0,
         'xp_rewarded' => 10,
         'coins_rewarded' => 5,

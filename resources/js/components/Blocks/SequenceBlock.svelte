@@ -69,7 +69,7 @@
         gameFeedback = 'Checking your order…';
         feedbackStatus = 'info';
 
-        claimMicroReward(lessonSlug, index, [...dynamicList], {
+        claimMicroReward(lessonSlug, index, data.block_id, [...dynamicList], {
             onCorrect: (rewards) => {
                 isVerifying = false;
                 isCleared = true;

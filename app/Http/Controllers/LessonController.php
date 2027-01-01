@@ -59,15 +59,15 @@ class LessonController extends Controller
         return back()->with('game_result', $result->gameResult);
     }
 
-    public function submitBlockClaim(Request $request, Lesson $lesson, int $blockIndex)
+    public function submitBlockClaim(Request $request, Lesson $lesson, string $blockId)
     {
         $user = Auth::user();
 
         $this->authorize('view', $lesson->course);
 
-        $result = $this->lessonProgress->claimBlock($user, $lesson, $blockIndex, $request->input('answer'));
+        $result = $this->lessonProgress->claimBlock($user, $lesson, $blockId, $request->input('answer'));
 
-        abort_if($result->status === 'out_of_bounds', 404);
+        abort_if($result->status === 'block_not_found', 404);
 
         // Flashing this data means if this reward pushes them over the edge, the
         // layout will pause the lesson, fire confetti, and show the Level Up modal.

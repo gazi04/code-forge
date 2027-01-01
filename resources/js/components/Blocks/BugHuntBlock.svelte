@@ -114,7 +114,7 @@
             }
         });
 
-        claimMicroReward(lessonSlug, index, answer, {
+        claimMicroReward(lessonSlug, index, data.block_id, answer, {
             onCorrect: (rewards) => {
                 isVerifying = false;
                 isCleared = true;

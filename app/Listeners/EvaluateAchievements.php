@@ -157,7 +157,7 @@ class EvaluateAchievements implements ShouldQueueAfterCommit
             return [];
         }
 
-        $submissions = BlockSubmission::query()->where('user_id', $user->id)->get(['lesson_id', 'block_index']);
+        $submissions = BlockSubmission::query()->where('user_id', $user->id)->get(['lesson_id', 'block_id']);
 
         if ($submissions->isEmpty()) {
             return $targetTypes->mapWithKeys(fn ($type): array => [$type => 0])->all();
@@ -166,13 +166,20 @@ class EvaluateAchievements implements ShouldQueueAfterCommit
         // Resolve each submission's block type from the lesson's JSON payload in PHP,
         // so counting is driver-agnostic (no SQLite-only json_extract path expression).
         $lessons = Lesson::query()->whereIn('id', $submissions->pluck('lesson_id')->unique())
-            ->get(['id', 'blocks'])
-            ->keyBy('id');
+            ->get(['id', 'blocks']);
+
+        $blockTypes = [];
+        foreach ($lessons as $lesson) {
+            $blocks = array_values($lesson->blocks ?? []);
+
+            foreach ($lesson->blockIds() as $position => $blockId) {
+                $blockTypes[$lesson->id][$blockId] = $blocks[$position]['type'] ?? null;
+            }
+        }
 
         $counts = [];
         foreach ($submissions as $submission) {
-            $blocks = $lessons->get($submission->lesson_id)?->blocks ?? [];
-            $type = $blocks[$submission->block_index]['type'] ?? null;
+            $type = $blockTypes[$submission->lesson_id][$submission->block_id] ?? null;
 
             if ($type !== null) {
                 $counts[$type] = ($counts[$type] ?? 0) + 1;

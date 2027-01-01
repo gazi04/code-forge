@@ -172,7 +172,7 @@
                 isExecuting = false;
                 statusMessage = '🎉 Quest complete! You found the way out!';
                 statusType = 'success';
-                claimMicroReward(lessonSlug, index, null, {
+                claimMicroReward(lessonSlug, index, data.block_id, null, {
                     onCorrect: (rewards) => {
                         claimedRewards = rewards;
                     },

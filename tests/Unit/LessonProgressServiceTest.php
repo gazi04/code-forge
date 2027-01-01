@@ -65,7 +65,7 @@ it('rejects a forged quiz answer without writing a BlockSubmission', function ()
         ]]],
     ]);
 
-    $result = lessonProgressService()->claimBlock($user, $lesson, 0, [1]);
+    $result = lessonProgressService()->claimBlock($user, $lesson, $lesson->blocks[0]['data']['block_id'], [1]);
 
     expect($result->status)->toBe('incorrect')
         ->and(BlockSubmission::where('user_id', $user->id)->count())->toBe(0)
@@ -81,7 +81,7 @@ it('awards XP and writes a BlockSubmission on a correct claim', function () {
         ]]],
     ]);
 
-    $result = lessonProgressService()->claimBlock($user, $lesson, 0, [0]);
+    $result = lessonProgressService()->claimBlock($user, $lesson, $lesson->blocks[0]['data']['block_id'], [0]);
 
     expect($result->status)->toBe('success')
         ->and(BlockSubmission::where('user_id', $user->id)->where('block_index', 0)->exists())->toBeTrue()
@@ -97,23 +97,23 @@ it('does not double-reward a block already claimed', function () {
     ]);
 
     $service = lessonProgressService();
-    $service->claimBlock($user, $lesson, 0, [0]);
+    $service->claimBlock($user, $lesson, $lesson->blocks[0]['data']['block_id'], [0]);
     $xpAfterFirst = $user->fresh()->xp;
 
-    $result = $service->claimBlock($user, $lesson, 0, [0]);
+    $result = $service->claimBlock($user, $lesson, $lesson->blocks[0]['data']['block_id'], [0]);
 
     expect($result->status)->toBe('already_completed')
         ->and(BlockSubmission::where('user_id', $user->id)->where('block_index', 0)->count())->toBe(1)
         ->and($user->fresh()->xp)->toBe($xpAfterFirst);
 });
 
-it('returns out_of_bounds for an index past the block list', function () {
+it('returns block_not_found for an ID the lesson does not have', function () {
     $user = User::factory()->create();
     ['lesson' => $lesson] = makeLessonHierarchy([
         ['type' => 'quiz', 'data' => ['answers' => [['text' => 'A', 'is_correct' => true]]]],
     ]);
 
-    expect(lessonProgressService()->claimBlock($user, $lesson, 5, [0])->status)->toBe('out_of_bounds');
+    expect(lessonProgressService()->claimBlock($user, $lesson, 'unknown', [0])->status)->toBe('block_not_found');
 });
 
 // ─── submitLesson — gates ────────────────────────────────────────────────────

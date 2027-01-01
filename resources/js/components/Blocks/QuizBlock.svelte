@@ -59,7 +59,7 @@
         // The server is the sole authority on correctness — it validates the
         // selected indexes against the block's answer keys (which are never
         // shipped to the client) before granting any reward.
-        claimMicroReward(lessonSlug, index, selectedIndexes, {
+        claimMicroReward(lessonSlug, index, data.block_id, selectedIndexes, {
             onCorrect: (rewards, feedback) => {
                 isVerifying = false;
                 isCorrect = true;

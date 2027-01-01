@@ -130,7 +130,7 @@
             right: rightNodes.find((n) => n.id === rightId)?.text ?? '',
         }));
 
-        claimMicroReward(lessonSlug, index, answer, {
+        claimMicroReward(lessonSlug, index, data.block_id, answer, {
             onCorrect: (rewards) => {
                 isVerifying = false;
                 isCleared = true;

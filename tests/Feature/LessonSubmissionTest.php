@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\World;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Str;
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -54,7 +55,7 @@ it('creates a BlockSubmission and awards XP on a valid block claim', function ()
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim")
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim")
         ->assertRedirect();
 
     expect(BlockSubmission::where('user_id', $user->id)
@@ -75,6 +76,7 @@ it('returns already_completed flash and skips duplicate BlockSubmission', functi
     BlockSubmission::create([
         'user_id' => $user->id,
         'lesson_id' => $lesson->id,
+        'block_id' => $lesson->blocks[0]['data']['block_id'],
         'block_index' => 0,
         'xp_rewarded' => 15,
         'coins_rewarded' => 5,
@@ -82,7 +84,7 @@ it('returns already_completed flash and skips duplicate BlockSubmission', functi
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim")
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim")
         ->assertRedirect()
         ->assertSessionHas('game_result.status', 'already_completed');
 
@@ -103,12 +105,12 @@ it('dispatches ProgressRegistered event on block claim', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim");
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim");
 
     Event::assertDispatched(ProgressRegistered::class);
 });
 
-it('rejects a block claim with an out-of-bounds index and awards nothing', function () {
+it('rejects a block claim for an unknown block ID and awards nothing', function () {
     $user = User::factory()->create(['xp' => 0]);
     ['lesson' => $lesson] = createLessonHierarchy([
         ['type' => 'quiz', 'data' => ['is_required' => false, 'xp_reward' => 20, 'coin_reward' => 5]],
@@ -116,14 +118,14 @@ it('rejects a block claim with an out-of-bounds index and awards nothing', funct
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/999/claim")
+        ->post("/lessons/{$lesson->slug}/blocks/".Str::uuid().'/claim')
         ->assertNotFound();
 
     expect($user->fresh()->xp)->toBe(0);
     expect(BlockSubmission::where('user_id', $user->id)->exists())->toBeFalse();
 });
 
-it('rejects a block claim with a negative index', function () {
+it('rejects a block claim with a position instead of a block ID', function () {
     $user = User::factory()->create(['xp' => 0]);
     ['lesson' => $lesson] = createLessonHierarchy([
         ['type' => 'quiz', 'data' => ['is_required' => false]],
@@ -131,7 +133,7 @@ it('rejects a block claim with a negative index', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/-1/claim")
+        ->post("/lessons/{$lesson->slug}/blocks/0/claim")
         ->assertNotFound();
 
     expect($user->fresh()->xp)->toBe(0);
@@ -145,7 +147,7 @@ it('uses default 15 XP reward when block has no explicit xp_reward', function ()
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim");
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim");
 
     expect($user->fresh()->xp)->toBe(15);
 });
@@ -158,7 +160,7 @@ it('rejects a block claim when user level is below the course requirement', func
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim")
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim")
         ->assertForbidden();
 
     expect($user->fresh()->xp)->toBe(0);
@@ -183,7 +185,7 @@ it('forbids claiming a block on an unpublished course', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim")
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim")
         ->assertForbidden();
 
     expect($user->fresh()->xp)->toBe(0);
@@ -206,7 +208,7 @@ it('rejects a quiz block claim with a wrong answer and awards nothing', function
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [0]])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [0]])
         ->assertRedirect()
         ->assertSessionHas('game_result.status', 'incorrect');
 
@@ -229,7 +231,7 @@ it('awards a quiz block claim with the correct answer', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [1]])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [1]])
         ->assertRedirect();
 
     expect($user->fresh()->xp)->toBe(20);
@@ -249,7 +251,7 @@ it('returns the selected wrong answer feedback on an incorrect quiz claim', func
 
     $response = $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [0]]);
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [0]]);
 
     $response->assertSessionHas('game_result.status', 'incorrect');
     $response->assertSessionHas('game_result.feedback', ['A box holds things, but a variable also has a name.']);
@@ -272,7 +274,7 @@ it('omits correct and blank answer feedback on an incorrect multiple choice clai
 
     $response = $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [0, 1, 2]]);
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [0, 1, 2]]);
 
     $response->assertSessionHas('game_result.status', 'incorrect');
     $response->assertSessionHas('game_result.feedback', ['str holds text, not numbers.']);
@@ -292,7 +294,7 @@ it('returns the selected answer feedback on a correct quiz claim', function () {
 
     $response = $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [1]]);
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [1]]);
 
     $response->assertSessionHas('game_result.status', 'success');
     $response->assertSessionHas('game_result.feedback', ['Yes! Variables have names.']);
@@ -311,14 +313,14 @@ it('validates a sequence block against the stored order', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => ['two', 'one', 'three']])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => ['two', 'one', 'three']])
         ->assertSessionHas('game_result.status', 'incorrect');
 
     expect($user->fresh()->xp)->toBe(0);
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => ['one', 'two', 'three']])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => ['one', 'two', 'three']])
         ->assertRedirect();
 
     expect($user->fresh()->xp)->toBe(20);
@@ -339,14 +341,14 @@ it('validates a bughunt block against the correct line fixes', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [1 => 'x']])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [1 => 'x']])
         ->assertSessionHas('game_result.status', 'incorrect');
 
     expect($user->fresh()->xp)->toBe(0);
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [1 => 'b = 3']])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [1 => 'b = 3']])
         ->assertRedirect();
 
     expect($user->fresh()->xp)->toBe(20);
@@ -367,7 +369,7 @@ it('validates a variable matching block against the stored pairs', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [
             ['left' => 'L1', 'right' => 'R2'],
             ['left' => 'L2', 'right' => 'R1'],
         ]])
@@ -377,7 +379,7 @@ it('validates a variable matching block against the stored pairs', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [
             ['left' => 'L1', 'right' => 'R1'],
             ['left' => 'L2', 'right' => 'R2'],
         ]])
@@ -400,6 +402,7 @@ it('does not re-validate an already-cleared block', function () {
     BlockSubmission::create([
         'user_id' => $user->id,
         'lesson_id' => $lesson->id,
+        'block_id' => $lesson->blocks[0]['data']['block_id'],
         'block_index' => 0,
         'xp_rewarded' => 15,
         'coins_rewarded' => 5,
@@ -408,7 +411,7 @@ it('does not re-validate an already-cleared block', function () {
     // A wrong answer still resolves to already_completed (no re-validation).
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [0]])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [0]])
         ->assertSessionHas('game_result.status', 'already_completed');
 });
 
@@ -429,12 +432,12 @@ it('awards a block reward only once across repeated claims', function () {
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [1]])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [1]])
         ->assertRedirect();
 
     $this->actingAs($user)
         ->from("/lessons/{$lesson->slug}")
-        ->post("/lessons/{$lesson->slug}/blocks/0/claim", ['answer' => [1]])
+        ->post("/lessons/{$lesson->slug}/blocks/{$lesson->blocks[0]['data']['block_id']}/claim", ['answer' => [1]])
         ->assertSessionHas('game_result.status', 'already_completed');
 
     expect($user->fresh()->xp)->toBe(20);
@@ -481,6 +484,7 @@ it('creates a LessonSubmission when all required blocks are cleared', function (
     BlockSubmission::create([
         'user_id' => $user->id,
         'lesson_id' => $lesson->id,
+        'block_id' => $lesson->blocks[0]['data']['block_id'],
         'block_index' => 0,
         'xp_rewarded' => 20,
         'coins_rewarded' => 5,

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 use Spatie\EloquentSortable\Sortable;
 use Spatie\EloquentSortable\SortableTrait;
 
@@ -34,6 +35,13 @@ class Lesson extends Model implements Sortable
         'sort_order' => 'integer',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (Lesson $lesson): void {
+            $lesson->ensureBlockIds();
+        });
+    }
+
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
@@ -42,5 +50,43 @@ class Lesson extends Model implements Sortable
     public function blockSubmissions(): HasMany
     {
         return $this->hasMany(BlockSubmission::class);
+    }
+
+    /**
+     * IDs of the lesson's blocks, keyed by their current position.
+     *
+     * @return array<int, string>
+     */
+    public function blockIds(): array
+    {
+        return array_map(
+            static fn (array $block): string => $block['data']['block_id'] ?? '',
+            array_values($this->blocks ?? []),
+        );
+    }
+
+    /**
+     * Give every block a permanent, unique `data.block_id`. Student progress is
+     * stored against it, so an existing ID must never change.
+     */
+    private function ensureBlockIds(): void
+    {
+        $blocks = $this->blocks ?? [];
+        $seenIds = [];
+
+        foreach ($blocks as $index => $block) {
+            $blockId = $block['data']['block_id'] ?? null;
+
+            if (blank($blockId) || in_array($blockId, $seenIds, true)) {
+                $blockId = (string) Str::uuid();
+                $blocks[$index]['data']['block_id'] = $blockId;
+            }
+
+            $seenIds[] = $blockId;
+        }
+
+        if ($blocks !== ($this->blocks ?? [])) {
+            $this->blocks = $blocks;
+        }
     }
 }

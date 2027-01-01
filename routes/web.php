@@ -77,9 +77,9 @@ Route::middleware(['auth', 'student', 'verified'])->name('student.')->group(func
         Route::post('/lessons/{lesson:slug}/submit', [LessonController::class, 'submitClaim'])
             ->name('submit');
 
-        Route::post('/lessons/{lesson:slug}/blocks/{blockIndex}/claim', [LessonController::class, 'submitBlockClaim'])
+        Route::post('/lessons/{lesson:slug}/blocks/{blockId}/claim', [LessonController::class, 'submitBlockClaim'])
             ->name('block.claim')
-            ->whereNumber('blockIndex');
+            ->whereUuid('blockId');
     });
 
 });

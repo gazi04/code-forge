@@ -241,7 +241,7 @@ World  (themed environment)
               └── blocks[]  (typed interactive content cells)
 ```
 
-Blocks are stored as `lessons.blocks` — a JSON array of `{ type, data }` objects. Seven types exist: `text_content`, `quiz`, `code_challenge`, `labyrinth_challenge`, `sequence_challenge`, `bughunt_challenge`, `variable_matching_challenge`. Block completion is tracked per-user-per-index in `block_submissions`.
+Blocks are stored as `lessons.blocks` — a JSON array of `{ type, data }` objects. Seven types exist: `text_content`, `quiz`, `code_challenge`, `labyrinth_challenge`, `sequence_challenge`, `bughunt_challenge`, `variable_matching_challenge`. Every block has a permanent `data.block_id` (UUID, set by the Filament builder and guaranteed by `Lesson`'s `saving` hook); completion is tracked per-user-per-`block_id` in `block_submissions`, so blocks can be reordered freely. `block_index` there is only the position at claim time — never look progress up by it.
 
 ### Two Surfaces
 
