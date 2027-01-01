@@ -63,6 +63,15 @@
 
     let errorMessage = $state('');
 
+    // The sticky header's height changes with screen size and title length.
+    function stickyHeaderBottom() {
+        const header = document.querySelector('[data-lesson-header]');
+
+        return header
+            ? parseFloat(getComputedStyle(header).top) + header.offsetHeight
+            : 0;
+    }
+
     function scrollToBlock(index) {
         const el = blockRefs[index];
 
@@ -70,7 +79,12 @@
             return;
         }
 
-        const top = el.getBoundingClientRect().top + window.scrollY - 96;
+        const gap = 24;
+        const top =
+            el.getBoundingClientRect().top +
+            window.scrollY -
+            stickyHeaderBottom() -
+            gap;
         window.scrollTo({
             top,
             behavior: prefersReducedMotion() ? 'auto' : 'smooth',

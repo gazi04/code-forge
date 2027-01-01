@@ -5,6 +5,7 @@
 </script>
 
 <header
+    data-lesson-header
     class="sticky top-14 z-40 mb-8 max-w-4xl mx-auto px-6 py-4 rounded-xl bg-[var(--surface-color)] backdrop-blur-md border border-[color-mix(in_srgb,var(--primary-color)_25%,transparent)] shadow-[0_4px_32px_color-mix(in_srgb,var(--primary-color)_8%,transparent)] flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 transition-colors duration-800"
 >
     <div class="flex items-center gap-4">
